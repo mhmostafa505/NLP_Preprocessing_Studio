@@ -66,6 +66,20 @@ def test_chunk_overlap_must_be_smaller_than_size() -> None:
         PipelineOptions(tokenization={"chunk_size": 10, "chunk_overlap": 10})
 
 
+def test_pipeline_includes_vectorization_defaults() -> None:
+    options = PipelineOptions()
+    assert options.vectorization.method == "tfidf"
+    assert options.vectorization.ngram_min == 1
+    assert options.vectorization.ngram_max == 2
+
+
+def test_vectorization_ngram_bounds() -> None:
+    with pytest.raises(ValidationError):
+        PipelineOptions(vectorization={"ngram_min": 3, "ngram_max": 1})
+    with pytest.raises(ValidationError):
+        PipelineOptions(vectorization={"ngram_max": 4})
+
+
 def test_top_n_bounds() -> None:
     with pytest.raises(ValidationError):
         PipelineOptions(top_n=0)

@@ -140,6 +140,11 @@ class EnglishPos(str, Enum):
     adverb = "adverb"
 
 
+class VectorizerMethod(str, Enum):
+    bow = "bow"
+    tfidf = "tfidf"
+
+
 # ---------------------------------------------------------------------------
 # Stage options
 # ---------------------------------------------------------------------------
@@ -263,6 +268,27 @@ class MorphologyOptions(BaseModel):
     )
 
 
+class VectorizationOptions(BaseModel):
+    """Bag-of-words or TF-IDF over the processed tokens."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    method: VectorizerMethod = VectorizerMethod.tfidf
+    ngram_min: int = Field(default=1, ge=1, le=3)
+    ngram_max: int = Field(default=2, ge=1, le=3)
+    min_df: int = Field(default=1, ge=1, le=1000)
+    max_features: int = Field(default=5000, ge=10, le=50000)
+    binary: bool = False            # presence instead of counts
+    sublinear_tf: bool = False      # 1 + log(tf)
+    lowercase: bool = True
+
+    @model_validator(mode="after")
+    def _validate_ngrams(self) -> "VectorizationOptions":
+        if self.ngram_min > self.ngram_max:
+            raise ValueError("ngram_min must be <= ngram_max")
+        return self
+
+
 class PipelineOptions(BaseModel):
     """Full request configuration for one text analysis run."""
 
@@ -277,6 +303,7 @@ class PipelineOptions(BaseModel):
     tokenization: TokenizationOptions = Field(default_factory=TokenizationOptions)
     stopwords: StopwordOptions = Field(default_factory=StopwordOptions)
     morphology: MorphologyOptions = Field(default_factory=MorphologyOptions)
+    vectorization: VectorizationOptions = Field(default_factory=VectorizationOptions)
 
     def resolved_cleaning(self) -> CleaningOptions:
         """Preset defaults + explicitly provided overrides."""
