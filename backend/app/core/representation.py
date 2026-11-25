@@ -70,6 +70,33 @@ def _make_analyzer(options: VectorizationOptions) -> Callable[[list[str]], list[
     return analyzer
 
 
+def build_vectorizer(options: VectorizationOptions | None = None) -> Any:
+    """Return an unfitted sklearn vectorizer for pre-tokenized documents."""
+    options = options or VectorizationOptions()
+    analyzer = _make_analyzer(options)
+
+    from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+
+    if options.method is VectorizerMethod.bow:
+        return CountVectorizer(
+            analyzer=analyzer,
+            min_df=options.min_df,
+            max_features=options.max_features,
+            binary=options.binary,
+            dtype=np.float64,
+        )
+    return TfidfVectorizer(
+        analyzer=analyzer,
+        min_df=options.min_df,
+        max_features=options.max_features,
+        binary=options.binary,
+        sublinear_tf=options.sublinear_tf,
+        norm="l2",
+        use_idf=True,
+        dtype=np.float64,
+    )
+
+
 # ---------------------------------------------------------------------------
 # Stats helpers
 # ---------------------------------------------------------------------------
@@ -186,29 +213,9 @@ def vectorize_documents(
         )
         effective_min_df = 1
 
-    from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
-
-    analyzer = _make_analyzer(options)
-
-    if options.method is VectorizerMethod.bow:
-        vectorizer: Any = CountVectorizer(
-            analyzer=analyzer,
-            min_df=effective_min_df,
-            max_features=options.max_features,
-            binary=options.binary,
-            dtype=np.float64,
-        )
-    else:
-        vectorizer = TfidfVectorizer(
-            analyzer=analyzer,
-            min_df=effective_min_df,
-            max_features=options.max_features,
-            binary=options.binary,
-            sublinear_tf=options.sublinear_tf,
-            norm="l2",
-            use_idf=True,
-            dtype=np.float64,
-        )
+    vectorizer = build_vectorizer(
+        options.model_copy(update={"min_df": effective_min_df})
+    )
 
     try:
         matrix = vectorizer.fit_transform(documents)

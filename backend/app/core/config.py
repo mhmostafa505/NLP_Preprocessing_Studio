@@ -145,6 +145,11 @@ class VectorizerMethod(str, Enum):
     tfidf = "tfidf"
 
 
+class ClassifierMethod(str, Enum):
+    logistic_regression = "logistic_regression"
+    naive_bayes = "naive_bayes"
+
+
 # ---------------------------------------------------------------------------
 # Stage options
 # ---------------------------------------------------------------------------
@@ -289,6 +294,18 @@ class VectorizationOptions(BaseModel):
         return self
 
 
+class ClassifierOptions(BaseModel):
+    """Small supervised text-classification demo."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    classifier: ClassifierMethod = ClassifierMethod.logistic_regression
+    test_size: float = Field(default=0.3, ge=0.1, le=0.5)
+    random_state: int = Field(default=42, ge=0)
+    cv_folds: int = Field(default=5, ge=2, le=10)
+    class_weight: Literal["balanced", "none"] = "balanced"
+
+
 class PipelineOptions(BaseModel):
     """Full request configuration for one text analysis run."""
 
@@ -304,6 +321,7 @@ class PipelineOptions(BaseModel):
     stopwords: StopwordOptions = Field(default_factory=StopwordOptions)
     morphology: MorphologyOptions = Field(default_factory=MorphologyOptions)
     vectorization: VectorizationOptions = Field(default_factory=VectorizationOptions)
+    classification: ClassifierOptions = Field(default_factory=ClassifierOptions)
 
     def resolved_cleaning(self) -> CleaningOptions:
         """Preset defaults + explicitly provided overrides."""

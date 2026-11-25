@@ -80,6 +80,13 @@ def test_vectorization_ngram_bounds() -> None:
         PipelineOptions(vectorization={"ngram_max": 4})
 
 
+def test_pipeline_includes_classification_defaults() -> None:
+    options = PipelineOptions()
+    assert options.classification.classifier == "logistic_regression"
+    assert options.classification.test_size == 0.3
+    assert options.classification.cv_folds == 5
+
+
 def test_top_n_bounds() -> None:
     with pytest.raises(ValidationError):
         PipelineOptions(top_n=0)
