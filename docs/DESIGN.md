@@ -22,48 +22,112 @@ Three principles:
 
 ## 2. Visual direction
 
-Dark by default. One restrained accent. Flat surfaces, thin borders, no
-decorative gradients. The Persian content is typeset properly; Persian is not
-an afterthought squeezed into an English UI.
+Dark by default. One restrained spectrum instead of one accent. Flat surfaces,
+thin borders, no decorative gradients. The Persian content is typeset properly;
+Persian is not an afterthought squeezed into an English UI.
 
-### Tokens
+### Reference notes
 
-| Token | Value | Use |
+These are principles, not templates to copy:
+
+- **Radix Colors scale composition** — the 12-step scale gives each colour a
+  job: 1–2 backgrounds, 3–5 component states, 6–8 borders, 9–10 solid fills,
+  11–12 text. The palette below follows that structure, which keeps four
+  accents from turning into decoration.
+- **Linear** — dense typographic hierarchy, metadata in monospace, quiet chrome,
+  content first. The stage rail and run ledger borrow that discipline.
+- **PostHog** — functional colour and playful density. We keep the density and
+  the honesty, but colour appears only where it carries meaning.
+- **Refero** — a curated catalogue of real product interfaces; useful for
+  checking patterns against shipped work, never for copying a layout.
+- **Nielsen Norman Group on dark mode** — dark mode can reduce proofreading
+  performance for normal vision. Therefore: body text is 15px, contrast stays
+  high, and the token layer is ready for a light theme later.
+
+### Palette
+
+The four pastels are assigned a role, so they read as a system rather than a
+rainbow. All values are dark-mode steps from the Radix Sky / Mint / Yellow /
+Pink scales, with custom graphite neutrals.
+
+| Token | Value | Role |
 | --- | --- | --- |
-| `--bg` | `#0d1014` | page background |
-| `--surface` | `#13171d` | cards, rail |
-| `--surface-2` | `#181d25` | inputs, hover, active stage |
-| `--border` | `#242b35` | default separators |
-| `--border-strong` | `#323b48` | focused/selected borders |
-| `--text` | `#e7ebf0` | primary text |
-| `--muted` | `#98a3b3` | secondary text, labels |
-| `--faint` | `#6b7787` | timestamps, hints |
-| `--accent` | `#5fb3a1` | active stage, primary action, focus |
-| `--accent-weak` | `rgba(95,179,161,0.12)` | active background |
-| `--warn` | `#d9a05b` | caveats, guards |
-| `--danger` | `#d97b7b` | errors, removed text |
-| `--add-bg` | `rgba(111,174,138,0.14)` | diff additions |
-| `--remove-bg` | `rgba(201,123,123,0.14)` | diff removals |
+| `--bg` | `#0b0f13` | page background |
+| `--surface` | `#11161b` | cards, rail |
+| `--surface-2` | `#171d24` | inputs, hover, active stage |
+| `--surface-3` | `#1d242c` | raised rows, code |
+| `--border` | `#232c35` | default separators |
+| `--border-strong` | `#34404c` | selected/focused borders |
+| `--text` | `#e8edf2` | primary text |
+| `--muted` | `#9ba7b4` | secondary text, labels |
+| `--faint` | `#6d7b89` | timestamps, hints |
+| `--mint` | `#86ead4` | primary action, success, kept data |
+| `--mint-text` | `#58d5ba` | mint text on dark |
+| `--mint-soft` | `rgba(88, 213, 186, 0.12)` | tinted backgrounds |
+| `--sky` | `#7ce2fe` | information, focus, links |
+| `--sky-text` | `#75c7f0` | sky text on dark |
+| `--sky-soft` | `rgba(117, 199, 240, 0.12)` | tinted backgrounds |
+| `--yellow` | `#f5e147` | caution, guards, warnings |
+| `--yellow-soft` | `rgba(245, 225, 71, 0.10)` | warning backgrounds |
+| `--pink` | `#ff8dcc` | removal, negative class, errors |
+| `--pink-soft` | `rgba(255, 141, 204, 0.10)` | removed/negative backgrounds |
 
-- Type: system UI stack for chrome (`-apple-system, "Segoe UI", …`),
-  **Vazirmatn** for Persian content, `ui-monospace` for tokens, numbers and
-  timings.
-- Base size 13px; content text 15px; labels 11px uppercase with `0.06em`
-  tracking. Line height 1.55 for prose, 1.3 for tables.
+Primary button: mint background, near-black text `#07110f`. Focus ring: sky.
+Warnings never use mint or pink; errors never use yellow. This keeps meaning
+stable across every screen.
+
+**Stage colours** (used for the rail dot, active rule and small indices only):
+
+| Stage | Colour |
+| --- | --- |
+| 01 Cleaning | sky |
+| 02 Normalization | mint |
+| 03 Tokenization | yellow |
+| 04 Stopwords | pink |
+| 05 Morphology | sky |
+| 06 Vectors & search | mint |
+| 07 Classifier | yellow |
+
+The rail is therefore a spectrum, but the active state is still one clear
+surface tint. Data panels use mint for kept/positive, pink for removed/negative,
+yellow for caveats, sky for queries and links.
+
+### Typography
+
+- **Instrument Sans** for the interface. Distinctive enough to avoid the default
+  Inter look, still neutral at 12–15px. Weights 400/500/600.
+- **IBM Plex Mono** for tokens, numbers, timings, stage indices and metadata.
+  `font-variant-numeric: tabular-nums` everywhere numbers align.
+- **Vazirmatn** for Persian content, loaded with `lang="fa"` / `dir="rtl"`.
+- Base 13px chrome; 15px content; 11px uppercase labels with `0.06em` tracking;
+  1.55 line height for prose, 1.3 for tables.
 - Spacing on a 4px grid: 8 / 12 / 16 / 24 / 32.
 - Radius: 6px cards, 4px inputs, 999px only for status pills.
 - Borders do the structural work; shadows are limited to popovers
-  (`0 12px 32px rgba(0,0,0,0.35)`).
+  (`0 12px 32px rgba(0, 0, 0, 0.35)`).
 - Motion: 120ms ease for hover/focus, 150ms fade when the stage changes. No
-  spring, no bounce, no animated gradients. Respect
-  `prefers-reduced-motion`.
+  spring, no bounce, no animated gradients. Respect `prefers-reduced-motion`.
+
+### Signature details
+
+1. A 20px wordmark square made of four 4px spectrum bars (sky, mint, yellow,
+   pink), followed by the name and a hairline divider.
+2. The stage rail has a 1px vertical spine with a 6px coloured dot per stage;
+   the active item uses its own colour as a 2px left rule and an 8% tint.
+3. A **run ledger** at the bottom of the rail: duration, token count and warning
+   count in monospace, separated by hairlines. It makes the app feel like an
+   instrument rather than a form.
+4. Section headers use a mono index (`/ 03`) and an uppercase label, with a
+   hairline that runs to the right edge.
+5. The source card header behaves like a file header: `TEXT`, character count,
+   detected language, and the sample picker.
 
 ### Anti-patterns (explicitly banned)
 
 No gradient hero, no glassmorphism, no purple/blue "AI" palette, no three-card
 feature row, no emoji as icons, no oversized rounded bubbles, no stock
-illustrations, no "unlock the power of AI" copy, no fake charts with random
-data.
+illustrations, no coloured glows, no pill-shaped top navigation, no "unlock the
+power of AI" copy, no fake charts with random data.
 
 ## 3. Layout
 
@@ -88,8 +152,8 @@ data.
   primary **Analyze** button right. The button shows a small unrun-changes dot
   when options changed after the last run.
 - Left rail (224px): numbered stage list. Each item shows the stage number, the
-  name, and one live metric (`12 tok`, `3 rules`). Active item gets a 2px accent
-  left rule and `--surface-2`. A divider separates the six course stages from
+  name, and one live metric (`12 tok`, `3 rules`). Active item gets a 2px stage
+  colour left rule and an 8% tint. A divider separates the six course stages from
   **07 Classifier**, labelled "Applied demo".
 - Center (fluid): a source card that can collapse to one line, then the active
   stage output. It scrolls independently of the rail.
@@ -202,7 +266,7 @@ note where the method has a known limitation.
   to a sample or type custom text. Empty text returns an empty analysis with a
   warning instead of an error.
 - Running state: the Analyze button shows a spinner, the output area keeps its
-  previous content at 60% opacity with a 2px accent progress bar on top. No
+  previous content at 60% opacity with a 2px mint progress bar on top. No
   full-screen overlay, no layout jump.
 - Errors: inline banner above the output with the server message; the previous
   result stays visible.
@@ -244,7 +308,7 @@ frontend/src/
 
 ## 8. Accessibility and quality bar
 
-- WCAG AA contrast for text and controls; visible 2px focus ring in `--accent`.
+- WCAG AA contrast for text and controls; visible 2px focus ring in `--sky`.
 - Stage rail is a real navigation list with `aria-current="page"`.
 - Buttons have text labels or `aria-label`; icons are decorative.
 - Run status is announced through `aria-live="polite"`.
