@@ -424,7 +424,6 @@ def warm_up() -> dict[str, Any]:
                 language=LanguageMode.fa,
                 morphology={"method": MorphologyMethod.lemma},
             ),
-            detail=False,
         )
         status["hazm"] = True
     except Exception as exc:  # noqa: BLE001 - warm-up is best effort
@@ -437,7 +436,6 @@ def warm_up() -> dict[str, Any]:
                 language=LanguageMode.en,
                 morphology={"method": MorphologyMethod.lemma},
             ),
-            detail=False,
         )
         status["wordnet"] = True
     except Exception as exc:  # noqa: BLE001 - warm-up is best effort
