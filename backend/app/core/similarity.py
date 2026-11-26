@@ -111,15 +111,18 @@ def similar_documents(
     options: VectorizationOptions | None = None,
     top_k: int = 5,
     min_score: float = 0.0,
+    precomputed: VectorizationResult | None = None,
 ) -> SimilarityResult:
     """Return the highest-scoring document pairs.
 
     Zero-similarity pairs are omitted: they only add noise to the table.
+    Pass ``precomputed`` to reuse a matrix that was already fitted on exactly
+    these documents (the full pipeline does this to avoid fitting twice).
     """
     top_k = _validate_top_k(top_k)
     min_score = _validate_min_score(min_score)
 
-    result = vectorize_documents(documents, options)
+    result = precomputed if precomputed is not None else vectorize_documents(documents, options)
     warnings = list(result.warnings)
     stats: dict[str, Any] = {
         "documents": result.stats["documents"],
@@ -189,6 +192,7 @@ def search_documents(
     options: VectorizationOptions | None = None,
     top_k: int = 5,
     min_score: float = 0.0,
+    precomputed: VectorizationResult | None = None,
 ) -> SearchResult:
     """Rank documents by cosine similarity to a tokenised query."""
     if not isinstance(query, (list, tuple)):
@@ -197,7 +201,7 @@ def search_documents(
     top_k = _validate_top_k(top_k)
     min_score = _validate_min_score(min_score)
 
-    result = vectorize_documents(documents, options)
+    result = precomputed if precomputed is not None else vectorize_documents(documents, options)
     warnings = list(result.warnings)
 
     stats: dict[str, Any] = {

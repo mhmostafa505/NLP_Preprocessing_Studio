@@ -157,6 +157,17 @@ def test_tokenizer_comparison_table() -> None:
     assert all("duration_ms" in row for row in rows)
 
 
+def test_tokenizer_comparison_can_be_skipped() -> None:
+    result = tokenize_text(
+        sample_text("fa-tweet-colloquial"),
+        language="fa",
+        include_comparison=False,
+    )
+    assert result.stats["comparison"] == []
+    assert result.stats["comparison_truncated"] is False
+    assert result.tokens
+
+
 def test_chunking_without_overlap() -> None:
     result = tokenize_text(
         "one two three four five",

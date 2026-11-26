@@ -3,6 +3,7 @@ import numpy as np
 import pytest
 
 from backend.app.core.config import VectorizationOptions, VectorizerMethod
+from backend.app.core.representation import vectorize_documents
 from backend.app.core.similarity import (
     cosine_score,
     search_documents,
@@ -133,3 +134,23 @@ def test_invalid_top_k_and_min_score() -> None:
 def test_min_score_filters_weak_matches() -> None:
     result = similar_documents(DOCUMENTS, min_score=0.99)
     assert result.pairs == []
+
+
+def test_precomputed_matrix_is_reused() -> None:
+    options = VectorizationOptions(method=VectorizerMethod.tfidf)
+    representation = vectorize_documents(DOCUMENTS, options)
+
+    reused = similar_documents(DOCUMENTS, options, precomputed=representation)
+    fresh = similar_documents(DOCUMENTS, options)
+
+    assert reused.pairs == fresh.pairs
+    assert reused.stats["vocabulary_size"] == representation.stats["vocabulary_size"]
+
+
+def test_search_can_reuse_precomputed_matrix() -> None:
+    options = VectorizationOptions(method=VectorizerMethod.tfidf)
+    representation = vectorize_documents(DOCUMENTS, options)
+
+    result = search_documents(["rocket"], DOCUMENTS, options, precomputed=representation)
+    assert result.results[0]["index"] == 2
+    assert result.stats["vocabulary_size"] == representation.stats["vocabulary_size"]

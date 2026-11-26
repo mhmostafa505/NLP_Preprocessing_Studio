@@ -353,6 +353,7 @@ def tokenize_text(
     text: str,
     options: TokenizationOptions | None = None,
     language: str = "auto",
+    include_comparison: bool = True,
 ) -> TokenizationResult:
     if not isinstance(text, str):
         raise TypeError("text must be a string")
@@ -380,11 +381,15 @@ def tokenize_text(
         warnings.append(
             f"Text was chunked into {len(chunks)} windows of {options.chunk_size} tokens with {options.chunk_overlap} overlap."
         )
-    comparison_truncated = len(text) > 5000
-    if comparison_truncated:
-        warnings.append(
-            "The tokenizer comparison table uses the first 5,000 characters to keep the response fast."
-        )
+    comparison_truncated = False
+    comparison: list[dict[str, Any]] = []
+    if include_comparison:
+        comparison = _comparison(text, options, detected)
+        comparison_truncated = len(text) > 5000
+        if comparison_truncated:
+            warnings.append(
+                "The tokenizer comparison table uses the first 5,000 characters to keep the response fast."
+            )
 
     unique_tokens = len(set(tokens))
     token_lengths = [len(token) for token in tokens]
@@ -412,7 +417,7 @@ def tokenize_text(
         "chunks": len(chunks),
         "method": method,
         "language": detected,
-        "comparison": _comparison(text, options, detected),
+        "comparison": comparison,
         "comparison_truncated": comparison_truncated,
         "options": options.model_dump(mode="json"),
     }
