@@ -195,7 +195,9 @@ export function VectorsStage({
                             className="mono text-center"
                             style={{
                               background:
-                                value > 0 ? `rgba(134, 234, 212, ${0.06 + value * 0.35})` : undefined,
+                                value > 0
+                                  ? `rgba(var(--heat-rgb), ${0.06 + value * 0.35})`
+                                  : undefined,
                             }}
                           >
                             {score(value, 2)}

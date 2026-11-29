@@ -38,11 +38,11 @@ export function ConfusionMatrix({
                     style={{
                       background:
                         value === 0
-                          ? "rgba(255,255,255,0.02)"
+                          ? "var(--heat-zero)"
                           : correct
-                            ? `rgba(134, 234, 212, ${alpha})`
-                            : `rgba(255, 141, 204, ${alpha})`,
-                      color: value / max > 0.45 ? "#08110f" : undefined,
+                            ? `rgba(var(--heat-rgb), ${alpha})`
+                            : `rgba(var(--error-rgb), ${alpha})`,
+                      color: value / max > 0.45 ? "var(--heat-ink)" : undefined,
                     }}
                   >
                     {value}

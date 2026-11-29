@@ -4,6 +4,7 @@ import type { LanguageMode, Preset } from "../../types";
 import { Button } from "../ui/Button";
 import { Segmented } from "../ui/Field";
 import { PRESET_OPTIONS } from "../inspector/options";
+import { ThemeToggle } from "./ThemeToggle";
 import { Wordmark } from "./Wordmark";
 
 export function TopBar({
@@ -26,10 +27,10 @@ export function TopBar({
   onRun: () => void;
 }) {
   return (
-    <header className="flex h-14 flex-none items-center gap-3 border-b border-line bg-surface px-3 md:px-4">
+    <header className="flex h-14 flex-none items-center gap-2 border-b border-line bg-surface px-3 md:gap-3 md:px-4">
       <Wordmark />
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-1.5 md:gap-2">
         <Segmented
           value={language}
           options={[
@@ -57,6 +58,8 @@ export function TopBar({
           </select>
         </label>
 
+        <ThemeToggle />
+
         <Button
           variant="primary"
           icon={<Play size={12} />}
@@ -73,7 +76,11 @@ export function TopBar({
         >
           {running ? "Running" : "Analyze"}
           {stale && !running ? (
-            <span className="ml-0.5 h-1.5 w-1.5 rounded-full bg-[#07110f]" aria-label="Unapplied changes" />
+            <span
+              className="ml-0.5 h-1.5 w-1.5 rounded-full"
+              style={{ background: "var(--on-accent)" }}
+              aria-label="Unapplied changes"
+            />
           ) : null}
         </Button>
       </div>

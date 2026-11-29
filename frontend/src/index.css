@@ -50,6 +50,20 @@
   --pink-text: #ff8dcc;
   --pink-soft: rgba(255, 141, 204, 0.1);
 
+  --mint-ink: #cdf4e8;
+  --sky-ink: #cfe9f5;
+  --pink-ink: #f6d3e4;
+  --yellow-ink: #efe8c4;
+  --on-accent: #07110f;
+
+  --heat-rgb: 134, 234, 212;
+  --error-rgb: 255, 141, 204;
+  --heat-ink: #06110e;
+  --heat-zero: rgba(255, 255, 255, 0.02);
+  --hover-row: rgba(255, 255, 255, 0.015);
+  --scrollbar: #2a343f;
+  --scrollbar-hover: #3a4652;
+
   --stage-1: var(--sky);
   --stage-2: var(--mint-text);
   --stage-3: var(--yellow);
@@ -57,6 +71,48 @@
   --stage-5: var(--sky);
   --stage-6: var(--mint-text);
   --stage-7: var(--yellow);
+}
+
+/* Light theme keeps the same semantic token names. The four accents are
+   darkened for text contrast, while the solid fills stay light enough for the
+   dark "on accent" ink used by primary buttons. */
+:root[data-theme="light"] {
+  --bg: #f4f7f9;
+  --surface: #ffffff;
+  --surface-2: #f2f5f8;
+  --surface-3: #e8eef4;
+  --border: #dbe3ea;
+  --border-strong: #bfccd8;
+  --text: #101820;
+  --muted: #55636f;
+  --faint: #6b7885;
+
+  --mint: #74dfc6;
+  --mint-hover: #5ed5b9;
+  --mint-text: #0b7a66;
+  --mint-soft: rgba(20, 150, 125, 0.1);
+  --sky: #1787b0;
+  --sky-text: #0b6f96;
+  --sky-soft: rgba(44, 159, 208, 0.1);
+  --yellow: #9c7a00;
+  --yellow-soft: rgba(226, 189, 46, 0.16);
+  --pink: #c92a7e;
+  --pink-text: #b3196e;
+  --pink-soft: rgba(239, 111, 181, 0.1);
+
+  --mint-ink: #075e4f;
+  --sky-ink: #0a5a78;
+  --pink-ink: #941257;
+  --yellow-ink: #6b5600;
+  --on-accent: #07110f;
+
+  --heat-rgb: 13, 138, 114;
+  --error-rgb: 214, 51, 132;
+  --heat-ink: #06110e;
+  --heat-zero: rgba(16, 24, 32, 0.04);
+  --hover-row: rgba(16, 24, 32, 0.025);
+  --scrollbar: #c6d1db;
+  --scrollbar-hover: #aab8c5;
 }
 
 @layer base {
@@ -112,12 +168,12 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #2a343f;
+    background: var(--scrollbar);
     border: 3px solid var(--bg);
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #3a4652;
+    background: var(--scrollbar-hover);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -214,7 +270,7 @@
   .btn-primary {
     background: var(--mint);
     border-color: var(--mint);
-    color: #07110f;
+    color: var(--on-accent);
     font-weight: 600;
   }
   .btn-primary:hover {
@@ -366,8 +422,8 @@
   }
 
   .chip-removed {
-    color: var(--pink);
-    border-color: rgba(255, 141, 204, 0.28);
+    color: var(--pink-text);
+    border-color: color-mix(in srgb, var(--pink) 30%, transparent);
     background: var(--pink-soft);
     text-decoration: line-through;
     text-decoration-thickness: 1px;
@@ -384,22 +440,22 @@
   .note-warn {
     border-left-color: var(--yellow);
     background: var(--yellow-soft);
-    color: #efe8c4;
+    color: var(--yellow-ink);
   }
   .note-info {
     border-left-color: var(--sky);
     background: var(--sky-soft);
-    color: #cfe9f5;
+    color: var(--sky-ink);
   }
   .note-danger {
     border-left-color: var(--pink);
     background: var(--pink-soft);
-    color: #f6d3e4;
+    color: var(--pink-ink);
   }
   .note-mint {
     border-left-color: var(--mint-text);
     background: var(--mint-soft);
-    color: #cdf4e8;
+    color: var(--mint-ink);
   }
 
   .stat {
@@ -461,7 +517,7 @@
     border-bottom: 0;
   }
   .table tbody tr:hover td {
-    background: rgba(255, 255, 255, 0.015);
+    background: var(--hover-row);
   }
   /* Token cells carry their own direction, but columns should still line up
      under the left-aligned headers. */
@@ -542,7 +598,7 @@
     justify-content: space-between;
     gap: 12px;
     padding: 7px 0;
-    border-bottom: 1px solid rgba(35, 44, 53, 0.6);
+    border-bottom: 1px solid var(--border);
   }
   .field:last-child {
     border-bottom: 0;
@@ -658,16 +714,16 @@
   .diff-del {
     border-radius: 2px;
     background: var(--pink-soft);
-    color: #ffc4e1;
+    color: var(--pink-ink);
     text-decoration: line-through;
-    text-decoration-color: rgba(255, 141, 204, 0.55);
+    text-decoration-color: color-mix(in srgb, var(--pink) 55%, transparent);
     text-decoration-thickness: 1px;
     padding: 0 1px;
   }
   .diff-ins {
     border-radius: 2px;
     background: var(--mint-soft);
-    color: #cdf4e8;
+    color: var(--mint-ink);
     padding: 0 1px;
   }
 

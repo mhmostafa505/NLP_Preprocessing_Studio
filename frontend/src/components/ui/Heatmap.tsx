@@ -55,10 +55,12 @@ export function Heatmap({ terms, rows }: { terms: string[]; rows: HeatmapRow[] }
                   title={`${row.label} · ${terms[columnIndex]}: ${score(weight)}`}
                   style={{
                     background:
-                      weight <= 0 ? "rgba(255,255,255,0.02)" : `rgba(134, 234, 212, ${alpha})`,
+                      weight <= 0
+                        ? "var(--heat-zero)"
+                        : `rgba(var(--heat-rgb), ${alpha})`,
                   }}
                 >
-                  <span className={weight > max * 0.55 ? "text-[#06110e]" : "text-transparent"}>
+                  <span style={{ color: weight > max * 0.55 ? "var(--heat-ink)" : "transparent" }}>
                     {weight <= 0 ? "" : score(weight, 1).replace("0.", ".")}
                   </span>
                 </div>
