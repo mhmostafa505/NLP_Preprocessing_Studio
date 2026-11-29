@@ -405,6 +405,7 @@ def filter_stopwords(
         "domain": options.domain.value,
         "language": detected,
         "custom_count": len(custom),
+        "audit": audit,
         "audit_truncated": audit_truncated,
         "options": options.model_dump(mode="json"),
     }
