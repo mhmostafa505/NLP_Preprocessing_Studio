@@ -223,7 +223,8 @@ npm run build
 
 The backend tests cover each stage independently, the full pipeline, API
 contracts, language detection, metrics, samples and the classifier. The frontend
-is checked with TypeScript strict mode and a production Vite build.
+is checked with TypeScript strict mode and a production Vite build. Manual
+desktop and 390 px mobile checks are recorded in [`docs/QA.md`](docs/QA.md).
 
 ## Design notes
 
