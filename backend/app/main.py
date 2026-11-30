@@ -88,6 +88,12 @@ def health() -> dict[str, object]:
     }
 
 
+@app.get("/health", include_in_schema=False)
+def health_alias() -> dict[str, object]:
+    """Short alias for tools that probe ``/health`` instead of ``/api/health``."""
+    return health()
+
+
 # Mount the SPA last so it never shadows /api routes.
 if FRONTEND_DIST.exists():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIST), html=True), name="frontend")

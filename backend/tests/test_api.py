@@ -27,6 +27,11 @@ def test_health(client: TestClient) -> None:
     assert isinstance(payload["frontend_built"], bool)
     assert payload["warmup"]["status"] == "skipped"
 
+    # Tools and humans often probe the short path first.
+    alias = client.get("/health")
+    assert alias.status_code == 200
+    assert alias.json() == payload
+
 
 def test_openapi_schema(client: TestClient) -> None:
     response = client.get("/api/openapi.json")
