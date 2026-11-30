@@ -1,14 +1,16 @@
 # NLP Preprocessing Studio
 
-A bilingual Persian + English workbench for classical NLP preprocessing. One
-text goes through six auditable stages — cleaning, normalization, tokenization,
-stopword filtering, morphology, and representation — and the interface shows
-what each decision changed, what it removed, and what it cost.
+A bilingual Persian + English workbench for classical NLP preprocessing. A text
+or a multi-document corpus goes through six auditable stages — cleaning,
+normalization, tokenization, stopword filtering, morphology, and representation
+— and the interface shows what each decision changed, what it removed, and what
+it cost.
 
 Built for the NLP course sessions on text preprocessing, with a FastAPI backend
 and a React + TypeScript frontend. It is a lab instrument, not a chatbot: the
 text stays in view, every stage is inspectable, and the limits of each method
-are labelled in the interface.
+are labelled in the interface. Dark is the default theme; a persistent light
+theme is one click away.
 
 ![Cleaning stage](docs/screenshots/cleaning.png)
 
@@ -20,6 +22,13 @@ are labelled in the interface.
 - **Six preprocessing stages, one trace.** Each stage reports its own summary,
   warnings, timing and per-item audit. Cleaning keeps a sentence snapshot before
   destructive punctuation removal, so segmentation still works afterwards.
+- **Single text or a corpus.** Corpus mode takes several titled documents,
+  compares them in the Vectors stage, and lets you inspect any one document
+  through the per-text stages. A single text is treated as a corpus of its
+  sentences, and the interface says which mode is active.
+- **Dark and light.** Both themes share one semantic token set, so the heatmap,
+  confusion matrix, diffs, notes and accent roles stay consistent. The choice is
+  stored locally and applied before the first paint.
 - **Real options, not a demo toggle.** Six cleaning presets (general, sentiment,
   topic, NER, transformer, spam), four normalisation levels, four tokenizers,
   five stopword strategies, three English stemmers, WordNet lemmatization,
@@ -40,6 +49,10 @@ are labelled in the interface.
 | --- | --- |
 | ![Vectors stage](docs/screenshots/vectors.png) | ![Classifier stage](docs/screenshots/classifier.png) |
 
+| Corpus mode | Light theme |
+| --- | --- |
+| ![Corpus mode](docs/screenshots/corpus.png) | ![Light theme](docs/screenshots/light.png) |
+
 ## Quick start (Windows)
 
 Requirements: **Python 3.12**, **Node.js 20+**, npm, and PowerShell.
@@ -53,6 +66,12 @@ Requirements: **Python 3.12**, **Node.js 20+**, npm, and PowerShell.
 `setup.ps1` creates `.venv`, installs `requirements.txt`, downloads the small
 NLTK resources, then installs and builds the frontend. Open
 <http://127.0.0.1:8000>.
+
+If PowerShell blocks the script, run it in a bypassed process:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
 
 The first backend start warms up Hazm, WordNet and the ML stopword model
 (about 10 seconds). Later requests are fast. Set `NLP_WARMUP=0` to skip the
@@ -104,21 +123,29 @@ when `frontend/dist` exists.
 
 ## How to use it
 
-1. Pick a bundled sample or paste your own text. Language detection is automatic;
-   the FA/EN buttons force a mode.
+1. Pick **Text** or **Corpus** in the source card. Text mode takes a bundled
+   sample or your own text, with automatic language detection (FA/EN forces a
+   mode). Corpus mode takes titled document rows: add them one by one, load the
+   three bundled examples, or add any bundled sample from the dropdown.
 2. Move through the numbered stages in the left rail. The source card stays
    pinned, and the inspector on the right holds that stage's options.
 3. Change an option and press **Apply and analyze**. Results and the previous
-   run remain visible while the new one is computed.
-4. Use **Diff** on the cleaning and normalization stages to see exactly which
+   run remain visible while the new one is computed. In corpus mode the editor
+   collapses after a successful run so the stages get the space.
+4. Use the **Inspect** picker above the stage to choose which corpus document
+   the cleaning, normalization, tokenization, stopword and morphology views
+   show. Vectors always compares every document.
+5. Use **Diff** on the cleaning and normalization stages to see exactly which
    characters changed. Stopwords shows a per-token audit of what was removed and
    why (dictionary, domain list, frequency, ML score, custom list).
-5. In **Vectors & search**, inspect top terms, the weight heatmap, document
-   pairs and query hits. A single text is treated as a corpus of its sentences,
-   and the interface says so.
-6. In **Classifier**, choose English or Persian and train on the bundled
+6. In **Vectors & search**, inspect top terms, the weight heatmap, document
+   pairs and query hits. A single text is treated as a corpus of its sentences;
+   corpus mode uses your documents and their titles.
+7. In **Classifier**, choose English or Persian and train on the bundled
    dataset. The split is stratified, the vectorizer is refitted inside each
    cross-validation fold, and no test text is seen during training.
+8. Use the sun/moon button in the top bar to switch themes. The choice is
+   remembered in `localStorage`.
 
 ## Pipeline stages
 
@@ -149,7 +176,7 @@ The API is self-documenting at <http://127.0.0.1:8000/api/docs>.
 | `GET` | `/api/samples` | 12 sample texts and 10 sentence-boundary cases |
 | `GET` | `/api/options` | Defaults, presets, allowed values, limits and dataset summary |
 | `POST` | `/api/analyze` | Run the full pipeline on one text; its sentences become documents |
-| `POST` | `/api/corpus` | Run several documents, with optional labels for classification |
+| `POST` | `/api/corpus` | Run several documents (used by Corpus mode), with optional labels |
 | `POST` | `/api/classify` | Train and evaluate the classifier on the bundled dataset |
 | `GET` | `/api/docs` | Swagger UI |
 | `GET` | `/api/openapi.json` | OpenAPI schema |
@@ -228,12 +255,14 @@ desktop and 390 px mobile checks are recorded in [`docs/QA.md`](docs/QA.md).
 
 ## Design notes
 
-The interface is dark by default: graphite surfaces, thin borders, and four
-pastel accents (sky, mint, yellow, pink) with assigned semantic roles rather
-than decoration. Instrument Sans carries the UI, IBM Plex Mono carries numbers
-and tokens, and Vazirmatn typesets Persian. Charts are CSS bars, heatmaps and a
-confusion matrix; there is no chart or animation library. See
-[`docs/DESIGN.md`](docs/DESIGN.md) for the palette and layout rationale.
+The interface defaults to dark graphite surfaces, thin borders, and four pastel
+accents (sky, mint, yellow, pink) with assigned semantic roles rather than
+decoration. The light theme reuses the same tokens with darkened text colours,
+so every stage, diff, heatmap and matrix keeps its meaning. Instrument Sans
+carries the UI, IBM Plex Mono carries numbers and tokens, and Vazirmatn typesets
+Persian. Charts are CSS bars, heatmaps and a confusion matrix; there is no chart
+or animation library. See [`docs/DESIGN.md`](docs/DESIGN.md) for the palette and
+layout rationale.
 
 ## Honest limitations
 
@@ -255,12 +284,15 @@ confusion matrix; there is no chart or animation library. See
 - **The ML stopword model is a demo.** It is trained on silver labels for
   teaching the idea of statistical filtering, not as a vetted stopword list.
 - **Single-user and stateless.** There is no authentication, database or saved
-  history. Requests are processed in memory and results are not persisted.
+  history. Requests are processed in memory and results are not persisted; only
+  the theme choice is stored locally.
+- **Corpus editing is intentionally small.** The UI caps the editor at 20
+  documents and does not edit labels. The classifier tab always trains on the
+  bundled balanced dataset; `/api/corpus` can classify when every document has a
+  label, but that is an API feature in this version.
 - **Limits are deliberate.** 20k characters and 100 documents keep the API
   responsive on a laptop. The bundled NLTK resources and Hazm models add a
   one-time warm-up cost.
-- **Dark theme only.** The token layer is ready for a light theme, but no light
-  theme ships in this version.
 
 ## What this is not
 

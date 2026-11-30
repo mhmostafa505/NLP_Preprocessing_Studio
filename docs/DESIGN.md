@@ -1,15 +1,15 @@
 # UI design specification — NLP Preprocessing Studio
 
-Step 12 checkpoint. No frontend code is written until this document is agreed.
-The goal is a **lab instrument**, not a marketing page and not a generic
-"AI dashboard".
+Step 12 record. This document describes the interface that ships, including the
+light theme and the corpus mode added after the first build. The goal is a **lab
+instrument**, not a marketing page and not a generic "AI dashboard".
 
 ## 1. Product framing
 
 The app is a workbench for one question: *what does each preprocessing decision
-do to this text?* The user keeps one text in view, moves through six numbered
-stages, and sees the evidence at every step. The interface should feel closer to
-a profiler or a debugger than to a chat product.
+do to this text?* The user keeps a text — or a small corpus — in view, moves
+through six numbered stages, and sees the evidence at every step. The interface
+should feel closer to a profiler or a debugger than to a chat product.
 
 Three principles:
 
@@ -22,9 +22,10 @@ Three principles:
 
 ## 2. Visual direction
 
-Dark by default. One restrained spectrum instead of one accent. Flat surfaces,
-thin borders, no decorative gradients. The Persian content is typeset properly;
-Persian is not an afterthought squeezed into an English UI.
+Dark by default, with a first-class light theme. One restrained spectrum instead
+of one accent. Flat surfaces, thin borders, no decorative gradients. The Persian
+content is typeset properly; Persian is not an afterthought squeezed into an
+English UI.
 
 ### Reference notes
 
@@ -42,7 +43,7 @@ These are principles, not templates to copy:
   checking patterns against shipped work, never for copying a layout.
 - **Nielsen Norman Group on dark mode** — dark mode can reduce proofreading
   performance for normal vision. Therefore: body text is 15px, contrast stays
-  high, and the token layer is ready for a light theme later.
+  high, and a light theme ships as an equal option rather than an afterthought.
 
 ### Palette
 
@@ -75,6 +76,20 @@ Pink scales, with custom graphite neutrals.
 Primary button: mint background, near-black text `#07110f`. Focus ring: sky.
 Warnings never use mint or pink; errors never use yellow. This keeps meaning
 stable across every screen.
+
+### Light theme
+
+`:root[data-theme="light"]` re-declares the same semantic tokens, so no component
+knows which theme is active. Neutrals become cool paper greys (`--bg` `#f4f7f9`,
+`--surface` `#ffffff`, `--text` `#101820`), while the four accents are darkened
+for text contrast: mint `#0b7a66`, sky `#0b6f96`, yellow `#9c7a00`, pink
+`#b3196e`. Solid fills (primary buttons, heatmap cells) stay light and keep the
+dark `--on-accent` ink. Heatmap and diff colours are driven by `--heat-rgb` and
+`--error-rgb`, so both themes tint cells from the same code.
+
+The toggle in the top bar stores `nlp-studio-theme` in `localStorage`; an inline
+script in `index.html` applies the saved theme before first paint, so a light
+user never sees a dark flash.
 
 **Stage colours** (used for the rail dot, active rule and small indices only):
 
@@ -119,8 +134,8 @@ yellow for caveats, sky for queries and links.
    instrument rather than a form.
 4. Section headers use a mono index (`/ 03`) and an uppercase label, with a
    hairline that runs to the right edge.
-5. The source card header behaves like a file header: `TEXT`, character count,
-   detected language, and the sample picker.
+5. The source card header behaves like a file header: a `Text | Corpus` switch,
+   character or document count, detected language, and the sample picker.
 
 ### Anti-patterns (explicitly banned)
 
@@ -148,15 +163,18 @@ power of AI" copy, no fake charts with random data.
 └────────────┴────────────────────────────────────────────┴────────────────┘
 ```
 
-- Top bar: wordmark left; language segmented control, preset select, and the
-  primary **Analyze** button right. The button shows a small unrun-changes dot
-  when options changed after the last run.
+- Top bar: wordmark left; language segmented control, preset select, theme
+  toggle and the primary **Analyze** button right. The button shows a small
+  unrun-changes dot when options changed after the last run.
 - Left rail (224px): numbered stage list. Each item shows the stage number, the
   name, and one live metric (`12 tok`, `3 rules`). Active item gets a 2px stage
   colour left rule and an 8% tint. A divider separates the six course stages from
   **07 Classifier**, labelled "Applied demo".
 - Center (fluid): a source card that can collapse to one line, then the active
-  stage output. It scrolls independently of the rail.
+  stage output. It scrolls independently of the rail. In corpus mode the source
+  card holds a stacked document editor (title + text per row, up to 20 rows) and
+  collapses after a successful run; a document picker above the stage chooses
+  which document the per-text stages inspect.
 - Right inspector (320px): options for the active stage only. Common controls
   are visible; advanced groups are collapsed. A "Reset to preset" link sits at
   the top. It scrolls independently.
@@ -169,6 +187,8 @@ power of AI" copy, no fake charts with random data.
 - Inspector becomes an **Options** drawer opened from a button next to the
   source card; it closes on run.
 - Source card collapses by default after a successful run.
+- In corpus mode the editor collapses after every successful run, and the
+  document picker wraps under the status line.
 
 ## 4. Stage screens
 
@@ -257,8 +277,13 @@ note where the method has a known limitation.
 
 ## 5. Interaction and state
 
-- **One analysis call** (`POST /api/analyze`) powers stages 01–06. Sentences
-  become the corpus for vectors/search, and the UI says so.
+- **One analysis call** powers stages 01–06: `POST /api/analyze` in text mode,
+  `POST /api/corpus` in corpus mode. Text mode turns sentences into the corpus
+  for vectors/search; corpus mode uses the typed documents and their titles, and
+  the UI says which mode is active.
+- Corpus rows are edited as drafts. A blank row is ignored; changing a run
+  document and undoing the change restores the successful signature instead of
+  marking the result stale unnecessarily.
 - `POST /api/classify` is called when the Classifier tab is opened, and again
   when its language or options change.
 - `GET /api/options` and `GET /api/samples` load once on mount.
@@ -273,7 +298,8 @@ note where the method has a known limitation.
 - Stale state: changing any option or the text marks the result as stale (dot
   on Analyze, small "not applied" label in the status line).
 - Token lists longer than 400 items are truncated with a "show all" control.
-- No localStorage in the first version; a reload starts clean.
+- The only persisted state is the theme choice in `localStorage`; a reload
+  otherwise starts clean.
 
 ## 6. Persian and bidirectional text
 
@@ -287,10 +313,11 @@ note where the method has a known limitation.
 
 ## 7. Components
 
-`AppShell`, `TopBar`, `StageRail`, `SourceCard`, `Inspector`, `RunButton`,
-`StatusLine`, `WarningList`, `StatChip`, `DiffText`, `TokenChips`, `DataTable`,
-`ScoreBar`, `Heatmap`, `MetricCard`, `ConfusionMatrix`, `EmptyState`,
-`InfoNote`, `Section` (collapsible), `ChipInput`.
+`AppShell`, `TopBar`, `ThemeToggle`, `StageRail`, `SourceCard`, `TextSource`,
+`CorpusSource`, `DocumentPicker`, `Inspector`, `RunButton`, `StatusLine`,
+`WarningList`, `StatChip`, `DiffText`, `TokenChips`, `DataTable`, `ScoreBar`,
+`Heatmap`, `MetricCard`, `ConfusionMatrix`, `EmptyState`, `InfoNote`, `Section`
+(collapsible), `ChipInput`.
 
 Files:
 
@@ -321,11 +348,12 @@ frontend/src/
 
 ## 9. Deliberate scope cuts
 
-- Dark mode only in this version; the token layer keeps a light theme possible.
+- 20-document cap in the corpus editor (the API accepts 100) and no label
+  editor in the UI; classification from a labelled corpus stays API-only.
 - No batch CSV upload.
-- No multi-document corpus editor in the UI; `/api/corpus` exists and is tested,
-  but the interface uses sentences for the vector demo.
-- No authentication, database, persistence or deployment work.
+- No file import for corpora; documents are typed or loaded from samples.
+- No authentication, database, persistence or deployment work. Only the theme
+  choice is stored locally.
 - No subword/BPE demo.
 - No transformer or embedding features anywhere.
 
@@ -338,4 +366,5 @@ frontend/src/
 4. Layout works at 1440px, 1024px and 390px widths.
 5. `npm run build` succeeds and the built app is served by `run.py`.
 6. The manual checklist covers sample switching, custom text, each stage,
-   query search, classifier language switch, and a forced server error.
+   query search, classifier language switch, theme switching, corpus mode, and a
+   forced server error.

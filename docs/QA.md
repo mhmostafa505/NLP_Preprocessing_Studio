@@ -35,31 +35,50 @@ Environment: Windows 11, Python 3.12.0, Node 24.8.0, Chrome headless (CDP) at
       states, no horizontal overflow at 1440 px.
 - [x] Classifier: language toggle, dataset panel, metrics, confusion matrix,
       coefficients, re-run, disabled run on empty text.
+- [x] Corpus mode: Text/Corpus switch, three example documents, add/remove
+      rows, the `Inspect` document picker, all per-text stages, and Vectors
+      showing the three document titles.
+- [x] The corpus editor collapses after a successful run and expands again for
+      editing; adding a blank row does not mark the run stale.
 - [x] The source card stays pinned while stages scroll; warnings are visible in
       the layout.
 - [x] Keyboard focus reaches the stage rail, source controls, inspector controls
       and actions.
 
+## Frontend, themes
+
+- [x] Dark is the default; the sun button switches to light, the moon switches
+      back, and the choice survives a reload.
+- [x] The theme is applied before the app mounts (inline head script), avoiding
+      a dark flash on a saved light theme.
+- [x] Light mode checked on cleaning, normalization, tokenization, stopwords,
+      morphology, vectors and classifier: notes, diffs, removed chips, heatmap,
+      confusion matrix and yellow/pink text all stay readable.
+- [x] Light mode checked in corpus mode at 390 px.
+
 ## Frontend, mobile (390 px)
 
-- [x] Header fits: wordmark, language switch, preset, Analyze.
+- [x] Header fits: compact wordmark, language switch, theme toggle, Analyze.
 - [x] Status line wraps without clipping.
 - [x] Stage tabs scroll horizontally; stage actions wrap.
 - [x] Inspector opens as a drawer and closes without losing results.
-- [x] Wide tables scroll inside their panel, not the page.
+- [x] Corpus editor rows and footer wrap without horizontal overflow; the
+      document picker wraps below the status line.
+- [x] Wide tables scroll inside their panel, not the page. Page width equals the
+      390 px viewport in corpus mode.
 
 ## Build and serving
 
 - [x] `npm run typecheck` passes.
-- [x] `npm run build` passes; bundle ≈ 244 kB JS (≈ 73 kB gzip) and ≈ 33 kB CSS.
+- [x] `npm run build` passes; bundle ≈ 252 kB JS (≈ 75 kB gzip) and ≈ 34 kB CSS.
 - [x] `python run.py` serves the built SPA and the API on one port.
 - [x] `NLP_WARMUP=0` starts without loading Hazm/WordNet/ML models.
 
 ## Known gaps
 
-- Dark theme only; no light theme ships.
-- The multi-document `/api/corpus` endpoint is available but not exposed as a
-  separate screen; the UI uses one text with sentences as documents.
+- The corpus editor is capped at 20 documents (the API accepts 100) and does not
+  edit labels. Classification from a labelled corpus is API-only; the classifier
+  tab uses the bundled dataset.
 - Persian morphology quality depends on Hazm and on the small rule set; the
   interface shows per-token results rather than claiming accuracy.
 - The classifier dataset is a teaching aid, not a benchmark (see the README).
