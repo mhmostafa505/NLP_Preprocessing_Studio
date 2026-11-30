@@ -3,6 +3,7 @@ import type {
   AnalyzeRequest,
   ClassifyRequest,
   ClassifyResult,
+  CorpusRequest,
   OptionsPayload,
   SamplesPayload,
 } from "../types";
@@ -49,6 +50,8 @@ export const api = {
   samples: () => request<SamplesPayload>("/samples"),
   analyze: (body: AnalyzeRequest) =>
     request<AnalysisResult>("/analyze", { method: "POST", body: JSON.stringify(body) }),
+  corpus: (body: CorpusRequest) =>
+    request<AnalysisResult>("/corpus", { method: "POST", body: JSON.stringify(body) }),
   classify: (body: ClassifyRequest) =>
     request<ClassifyResult>("/classify", { method: "POST", body: JSON.stringify(body) }),
 };

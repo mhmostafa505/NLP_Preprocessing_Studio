@@ -588,3 +588,27 @@ export interface ClassifyRequest {
   language: "fa" | "en";
   options: PipelineOptions;
 }
+
+export interface CorpusDocumentInput {
+  id?: string | null;
+  title?: string | null;
+  text: string;
+  label?: string | null;
+}
+
+export interface CorpusRequest {
+  documents: CorpusDocumentInput[];
+  options: PipelineOptions;
+  query?: string | null;
+  similarity_top_k?: number;
+  search_top_k?: number;
+  min_score?: number;
+  detail?: boolean;
+}
+
+/** A corpus row as edited in the interface, before it is sent to the API. */
+export interface CorpusDraft {
+  key: string;
+  title: string;
+  text: string;
+}

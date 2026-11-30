@@ -1,12 +1,23 @@
-import { ChevronDown, ChevronUp, SlidersHorizontal, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
 
-import type { Sample, SamplesPayload } from "../../types";
+import type { CorpusDraft, Sample, SamplesPayload } from "../../types";
 import { cx } from "../../utils/format";
-import { detectedLanguageLabel, isPersianText } from "../../utils/text";
+import { detectedLanguageLabel } from "../../utils/text";
+import { Segmented } from "../ui/Field";
+import { CorpusSource } from "./CorpusSource";
+import { TextSource } from "./TextSource";
+
+export type SourceMode = "text" | "corpus";
 
 export function SourceCard({
+  mode,
+  onMode,
   text,
   onTextChange,
+  corpus,
+  onCorpusChange,
+  onAddCorpusSample,
+  onLoadExamples,
   samples,
   activeSampleId,
   onSample,
@@ -17,8 +28,14 @@ export function SourceCard({
   onToggleCollapsed,
   onOpenOptions,
 }: {
+  mode: SourceMode;
+  onMode: (mode: SourceMode) => void;
   text: string;
   onTextChange: (text: string) => void;
+  corpus: CorpusDraft[];
+  onCorpusChange: (documents: CorpusDraft[]) => void;
+  onAddCorpusSample: (sample: Sample) => void;
+  onLoadExamples: () => void;
   samples: SamplesPayload;
   activeSampleId: string | null;
   onSample: (sample: Sample) => void;
@@ -29,19 +46,30 @@ export function SourceCard({
   onToggleCollapsed: () => void;
   onOpenOptions: () => void;
 }) {
-  const activeSample = samples.samples.find((sample) => sample.id === activeSampleId) ?? null;
-  const chars = text.length;
+  const activeDocuments = corpus.filter((document) => document.text.trim().length > 0);
+  const corpusCharacters = activeDocuments.reduce((total, document) => total + document.text.length, 0);
+  const overLimit = mode === "text" && text.length > limit;
 
   return (
-    <section className="panel overflow-hidden" aria-label="Source text">
+    <section className="panel overflow-hidden" aria-label="Source">
       <div className="panel-head !py-2">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="label">Text</span>
-          <span className={cx("mono text-[10px]", chars > limit ? "text-pink" : "text-faint")}>
-            {chars.toLocaleString("en-US")} / {limit.toLocaleString("en-US")}
+          <Segmented
+            value={mode}
+            options={[
+              { value: "text", label: "Text" },
+              { value: "corpus", label: "Corpus" },
+            ]}
+            onChange={onMode}
+            label="Source mode"
+          />
+          <span className={cx("mono whitespace-nowrap text-[10px]", overLimit ? "text-pink" : "text-faint")}>
+            {mode === "text"
+              ? `${text.length.toLocaleString("en-US")} / ${limit.toLocaleString("en-US")}`
+              : `${activeDocuments.length} doc${activeDocuments.length === 1 ? "" : "s"} · ${corpusCharacters.toLocaleString("en-US")} ch`}
           </span>
-          {detectedLanguage ? (
-            <span className="rounded-full border border-line bg-surface-2 px-1.5 py-[1px] text-[10px] text-muted">
+          {mode === "text" && detectedLanguage ? (
+            <span className="hidden rounded-full border border-line bg-surface-2 px-1.5 py-[1px] text-[10px] text-muted sm:inline">
               {detectedLanguageLabel(detectedLanguage)}
             </span>
           ) : null}
@@ -73,66 +101,29 @@ export function SourceCard({
           onClick={onToggleCollapsed}
           dir="auto"
         >
-          {text || "Empty text"}
+          {mode === "text"
+            ? text || "Empty text"
+            : `${activeDocuments.length} document${activeDocuments.length === 1 ? "" : "s"} · ${corpusCharacters.toLocaleString("en-US")} characters`}
         </button>
+      ) : mode === "text" ? (
+        <TextSource
+          text={text}
+          onTextChange={onTextChange}
+          samples={samples}
+          activeSampleId={activeSampleId}
+          onSample={onSample}
+          onClear={onClear}
+          limit={limit}
+        />
       ) : (
-        <>
-          <div className="px-3 pt-2.5">
-            <textarea
-              className={cx("textarea", isPersianText(text) && "fa-text")}
-              value={text}
-              dir="auto"
-              rows={5}
-              maxLength={limit}
-              placeholder="Type Persian or English text, or pick a bundled sample below."
-              aria-label="Source text"
-              onChange={(event) => onTextChange(event.target.value)}
-            />
-          </div>
-          <div className="flex flex-wrap items-center gap-2 px-3 py-2">
-            <select
-              className="select !h-7 !w-auto max-w-[240px] !text-[11px]"
-              value={activeSampleId ?? ""}
-              aria-label="Bundled sample"
-              onChange={(event) => {
-                const sample = samples.samples.find((item) => item.id === event.target.value);
-                if (sample) onSample(sample);
-              }}
-            >
-              <option value="">Choose a sample…</option>
-              {samples.samples.map((sample) => (
-                <option key={sample.id} value={sample.id}>
-                  {sample.language.toUpperCase()} · {sample.title}
-                </option>
-              ))}
-            </select>
-            {activeSample ? (
-              <span className="min-w-0 flex-1 truncate text-[11px] text-faint" dir="auto">
-                {activeSample.description}
-              </span>
-            ) : (
-              <span className="min-w-0 flex-1 truncate text-[11px] text-faint">
-                {text ? "Custom text" : "No text"}
-              </span>
-            )}
-            <button
-              type="button"
-              className="btn btn-ghost !h-7 !px-2 !text-[11px]"
-              onClick={onClear}
-              disabled={!text}
-            >
-              <Trash2 size={11} />
-              Clear
-            </button>
-          </div>
-          {text ? (
-            <div className="border-t border-line px-3 py-1.5 text-[10px] text-faint">
-              {isPersianText(text)
-                ? "Persian content is typeset with Vazirmatn; numbers stay Latin in the interface."
-                : "Sentence boundaries become documents when one text is analyzed."}
-            </div>
-          ) : null}
-        </>
+        <CorpusSource
+          documents={corpus}
+          onChange={onCorpusChange}
+          samples={samples}
+          onAddSample={onAddCorpusSample}
+          onLoadExamples={onLoadExamples}
+          limit={limit}
+        />
       )}
     </section>
   );

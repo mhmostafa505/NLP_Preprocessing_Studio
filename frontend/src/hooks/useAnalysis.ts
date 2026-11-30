@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from "react";
 
 import { api } from "../api/client";
-import type { AnalysisResult, PipelineOptions } from "../types";
+import type { AnalysisResult, CorpusDraft, PipelineOptions } from "../types";
+import { toCorpusDocuments } from "../utils/corpus";
 
 export type RunStatus = "idle" | "running" | "success" | "error";
 
@@ -20,6 +21,14 @@ export function analysisSignature(
   return JSON.stringify([text, options, query.trim()]);
 }
 
+export function corpusSignature(
+  documents: CorpusDraft[],
+  options: PipelineOptions,
+  query: string,
+): string {
+  return JSON.stringify([toCorpusDocuments(documents), options, query.trim()]);
+}
+
 export function useAnalysis() {
   const [state, setState] = useState<AnalysisState>({
     result: null,
@@ -29,22 +38,13 @@ export function useAnalysis() {
   });
   const requestId = useRef(0);
 
-  const run = useCallback(
-    async (text: string, options: PipelineOptions, query: string) => {
+  const execute = useCallback(
+    async (signature: string, request: () => Promise<AnalysisResult>) => {
       const id = ++requestId.current;
       setState((current) => ({ ...current, status: "running", error: null }));
-      const signature = analysisSignature(text, options, query);
 
       try {
-        const result = await api.analyze({
-          text,
-          options,
-          query: query.trim() || null,
-          similarity_top_k: 8,
-          search_top_k: 5,
-          min_score: 0,
-          detail: true,
-        });
+        const result = await request();
         if (id !== requestId.current) return;
         setState({ result, status: "success", error: null, signature });
       } catch (error) {
@@ -59,5 +59,37 @@ export function useAnalysis() {
     [],
   );
 
-  return { ...state, run };
+  const run = useCallback(
+    (text: string, options: PipelineOptions, query: string) =>
+      execute(analysisSignature(text, options, query), () =>
+        api.analyze({
+          text,
+          options,
+          query: query.trim() || null,
+          similarity_top_k: 8,
+          search_top_k: 5,
+          min_score: 0,
+          detail: true,
+        }),
+      ),
+    [execute],
+  );
+
+  const runCorpus = useCallback(
+    (documents: CorpusDraft[], options: PipelineOptions, query: string) =>
+      execute(corpusSignature(documents, options, query), () =>
+        api.corpus({
+          documents: toCorpusDocuments(documents),
+          options,
+          query: query.trim() || null,
+          similarity_top_k: 8,
+          search_top_k: 5,
+          min_score: 0,
+          detail: true,
+        }),
+      ),
+    [execute],
+  );
+
+  return { ...state, run, runCorpus };
 }
