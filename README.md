@@ -127,25 +127,31 @@ when `frontend/dist` exists.
    sample or your own text, with automatic language detection (FA/EN forces a
    mode). Corpus mode takes titled document rows: add them one by one, load the
    three bundled examples, or add any bundled sample from the dropdown.
-2. Move through the numbered stages in the left rail. The source card stays
-   pinned, and the inspector on the right holds that stage's options.
-3. Change an option and press **Apply and analyze**. Results and the previous
-   run remain visible while the new one is computed. In corpus mode the editor
-   collapses after a successful run so the stages get the space.
-4. Use the **Inspect** picker above the stage to choose which corpus document
-   the cleaning, normalization, tokenization, stopword and morphology views
-   show. Vectors always compares every document.
-5. Use **Diff** on the cleaning and normalization stages to see exactly which
+2. Press the mint **Analyze** button (labeled **Run** on a phone). The first
+   Persian sample runs automatically; press the button again whenever you change
+   the text. A dot on the button means the visible result is out of date.
+3. Move through the numbered stepper above the page. The source card stays at the
+   top and the active stage fills the column; nothing is permanently docked to
+   the side.
+4. Open **Options** (the sliders button in the top bar) for the current stage's
+   settings. Change them, then press **Apply & analyze** inside the drawer.
+   Results and the previous run remain visible while the new one is computed.
+5. Use the **Inspect** picker above a stage to choose which corpus document the
+   cleaning, normalization, tokenization, stopword and morphology views show.
+   Vectors always compares every document. In corpus mode the editor collapses
+   after a successful run so the stages get the space.
+6. Use **Diff** on the cleaning and normalization stages to see exactly which
    characters changed. Stopwords shows a per-token audit of what was removed and
    why (dictionary, domain list, frequency, ML score, custom list).
-6. In **Vectors & search**, inspect top terms, the weight heatmap, document
+7. In **Vectors & search**, inspect top terms, the weight heatmap, document
    pairs and query hits. A single text is treated as a corpus of its sentences;
    corpus mode uses your documents and their titles.
-7. In **Classifier**, choose English or Persian and train on the bundled
+8. In **Classifier**, choose English or Persian and train on the bundled
    dataset. The split is stratified, the vectorizer is refitted inside each
    cross-validation fold, and no test text is seen during training.
-8. Use the sun/moon button in the top bar to switch themes. The choice is
-   remembered in `localStorage`.
+9. Use the sun/moon button to switch themes; the choice is remembered. The
+   in-app **How to use** guide repeats these steps and summarizes all seven
+   screens.
 
 ## Pipeline stages
 
@@ -173,6 +179,7 @@ The API is self-documenting at <http://127.0.0.1:8000/api/docs>.
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/api/health` | Liveness, version, whether the frontend is built, warm-up state |
+| `GET` | `/health` | Short alias for the same liveness payload |
 | `GET` | `/api/samples` | 12 sample texts and 10 sentence-boundary cases |
 | `GET` | `/api/options` | Defaults, presets, allowed values, limits and dataset summary |
 | `POST` | `/api/analyze` | Run the full pipeline on one text; its sentences become documents |
@@ -258,11 +265,13 @@ desktop and 390 px mobile checks are recorded in [`docs/QA.md`](docs/QA.md).
 The interface defaults to dark graphite surfaces, thin borders, and four pastel
 accents (sky, mint, yellow, pink) with assigned semantic roles rather than
 decoration. The light theme reuses the same tokens with darkened text colours,
-so every stage, diff, heatmap and matrix keeps its meaning. Instrument Sans
-carries the UI, IBM Plex Mono carries numbers and tokens, and Vazirmatn typesets
-Persian. Charts are CSS bars, heatmaps and a confusion matrix; there is no chart
-or animation library. See [`docs/DESIGN.md`](docs/DESIGN.md) for the palette and
-layout rationale.
+so every stage, diff, heatmap and matrix keeps its meaning. One horizontal
+stepper and one centered column replace the earlier three-pane layout; stage
+options open in a drawer. Instrument Sans carries the whole interface, IBM Plex
+Mono is reserved for tokens and terms, and Vazirmatn typesets Persian. Charts are
+CSS bars, heatmaps and a confusion matrix; there is no chart or animation
+library. See [`docs/DESIGN.md`](docs/DESIGN.md) for the palette and layout
+rationale.
 
 ## Honest limitations
 

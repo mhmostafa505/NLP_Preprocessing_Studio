@@ -21,7 +21,7 @@ export function PanelHead({ title, meta, actions }: PanelHeadProps) {
     <div className="panel-head">
       <div className="flex min-w-0 items-center gap-2">
         <span className="label">{title}</span>
-        {meta ? <span className="mono truncate text-[11px] text-faint">{meta}</span> : null}
+        {meta ? <span className="tnum truncate text-[12px] text-faint">{meta}</span> : null}
       </div>
       {actions ? <div className="flex flex-none items-center gap-1.5">{actions}</div> : null}
     </div>

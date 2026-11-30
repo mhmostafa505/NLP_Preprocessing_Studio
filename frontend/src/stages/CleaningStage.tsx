@@ -30,6 +30,16 @@ export function CleaningStage({ document }: { document: DocumentResult }) {
   const changedSteps = Object.entries(summary.steps).filter(([, step]) => step.changed);
   const warnings = document.warnings.filter((warning) => warning.stage === "cleaning");
   const effective = summary.effective_options;
+  const noise = [
+    { label: "URLs", count: summary.counts.urls },
+    { label: "Mentions", count: summary.counts.mentions },
+    { label: "Hashtags", count: summary.counts.hashtags },
+    { label: "Emoji", count: summary.counts.emoji },
+    { label: "Numbers", count: summary.counts.numbers },
+    { label: "Emails", count: summary.counts.emails },
+    { label: "Invisible", count: summary.counts.invisible },
+    { label: "PII", count: piiCount },
+  ].filter((item) => item.count > 0);
 
   return (
     <div className="space-y-4">
@@ -54,15 +64,26 @@ export function CleaningStage({ document }: { document: DocumentResult }) {
         <Stat label="Removed" value={`${num(removed)} ch`} tone={removed > 0 ? "pink" : "default"} />
         <Stat label="Reduction" value={summary.characters_before ? pct(removed / summary.characters_before, 1) : "0%"} tone="pink" />
         <Stat label="Words" value={`${num(summary.words_before)} → ${num(summary.words_after)}`} />
-        <Stat label="URLs" value={num(summary.counts.urls)} tone={summary.counts.urls ? "sky" : "default"} />
-        <Stat label="Mentions" value={num(summary.counts.mentions)} />
-        <Stat label="Hashtags" value={num(summary.counts.hashtags)} />
-        <Stat label="Emoji" value={num(summary.counts.emoji)} tone={summary.counts.emoji ? "yellow" : "default"} />
-        <Stat label="Numbers" value={num(summary.counts.numbers)} />
-        <Stat label="Emails" value={num(summary.counts.emails)} />
-        <Stat label="Invisible" value={num(summary.counts.invisible)} />
-        <Stat label="PII" value={num(piiCount)} tone={piiCount ? "pink" : "default"} />
       </StatGrid>
+
+      {noise.length ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-medium text-faint">Noise found</span>
+          {noise.map((item) => (
+            <span
+              key={item.label}
+              className="inline-flex items-center gap-1.5 rounded border border-line bg-surface-2 px-2 py-1 text-[12px] text-muted"
+            >
+              {item.label}
+              <span className="tnum font-semibold text-text">{num(item.count)}</span>
+            </span>
+          ))}
+        </div>
+      ) : (
+        <p className="m-0 text-[12.5px] text-faint">
+          No URLs, mentions, hashtags, emoji, numbers, emails, invisible characters or PII were found.
+        </p>
+      )}
 
       <Panel>
         <PanelHead

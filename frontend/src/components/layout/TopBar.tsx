@@ -1,4 +1,4 @@
-import { Play } from "lucide-react";
+import { CircleHelp, Play, SlidersHorizontal } from "lucide-react";
 
 import type { LanguageMode, Preset } from "../../types";
 import { Button } from "../ui/Button";
@@ -15,6 +15,8 @@ export function TopBar({
   disabled,
   onLanguage,
   onPreset,
+  onOpenOptions,
+  onHelp,
   onRun,
 }: {
   language: LanguageMode;
@@ -24,6 +26,8 @@ export function TopBar({
   disabled: boolean;
   onLanguage: (language: LanguageMode) => void;
   onPreset: (preset: Preset) => void;
+  onOpenOptions: () => void;
+  onHelp: () => void;
   onRun: () => void;
 }) {
   return (
@@ -58,6 +62,28 @@ export function TopBar({
           </select>
         </label>
 
+        <button
+          type="button"
+          className="btn btn-ghost !h-8 !px-2"
+          aria-label="Open stage options"
+          title="Options for the current stage"
+          onClick={onOpenOptions}
+        >
+          <SlidersHorizontal size={14} />
+          <span className="hidden lg:inline">Options</span>
+        </button>
+
+        <button
+          type="button"
+          className="btn btn-ghost !h-8 !px-2 hidden lg:inline-flex"
+          aria-label="How to use this studio"
+          title="How to use this studio"
+          onClick={onHelp}
+        >
+          <CircleHelp size={15} />
+          <span className="hidden xl:inline">How to use</span>
+        </button>
+
         <ThemeToggle />
 
         <Button
@@ -66,6 +92,7 @@ export function TopBar({
           loading={running}
           disabled={disabled}
           onClick={onRun}
+          aria-label={running ? "Running analysis" : "Run analysis"}
           title={
             disabled
               ? "Add some text first"
@@ -74,7 +101,14 @@ export function TopBar({
                 : "Run the pipeline"
           }
         >
-          {running ? "Running" : "Analyze"}
+          {running ? (
+            "Running"
+          ) : (
+            <>
+              <span className="sm:hidden">Run</span>
+              <span className="hidden sm:inline">Analyze</span>
+            </>
+          )}
           {stale && !running ? (
             <span
               className="ml-0.5 h-1.5 w-1.5 rounded-full"

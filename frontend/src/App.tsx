@@ -4,10 +4,11 @@ import { Button } from "./components/ui/Button";
 import { EmptyState } from "./components/ui/EmptyState";
 import { InfoNote } from "./components/ui/Notes";
 import { DocumentPicker } from "./components/layout/DocumentPicker";
+import { GettingStarted } from "./components/layout/GettingStarted";
+import { HelpDialog } from "./components/layout/HelpDialog";
 import { Inspector } from "./components/layout/Inspector";
 import { SourceCard, type SourceMode } from "./components/source/SourceCard";
-import { StageRail } from "./components/layout/StageRail";
-import { StageTabs } from "./components/layout/StageTabs";
+import { StageStepper } from "./components/layout/StageStepper";
 import { StatusLine } from "./components/layout/StatusLine";
 import { TopBar } from "./components/layout/TopBar";
 import { Wordmark } from "./components/layout/Wordmark";
@@ -38,7 +39,6 @@ import type {
   VectorizationOptions,
 } from "./types";
 import { newCorpusDraft, toCorpusDocuments } from "./utils/corpus";
-import { pct } from "./utils/format";
 
 const STAGE_IDS: StageId[] = [
   "cleaning",
@@ -71,6 +71,14 @@ export default function App() {
   const [stage, setStage] = useState<StageId>(stageFromUrl);
   const [collapsed, setCollapsed] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [showIntro, setShowIntro] = useState(() => {
+    try {
+      return localStorage.getItem("nlp-studio-guide-dismissed") !== "1";
+    } catch {
+      return true;
+    }
+  });
   const [classifyLanguage, setClassifyLanguage] = useState<"fa" | "en">("en");
   const initialized = useRef(false);
 
@@ -312,37 +320,14 @@ export default function App() {
     window.history.replaceState({}, "", url);
   }, []);
 
-  const metrics = useMemo<Record<StageId, string>>(() => {
-    const result = analysis.result;
-    const document = result?.documents.length
-      ? result.documents[Math.min(selectedDoc, result.documents.length - 1)]
-      : null;
-    const summary = (name: string): Record<string, any> | null =>
-      (document?.stages.find((trace) => trace.stage === name)?.summary as Record<string, any>) ??
-      null;
-
-    const ruleCount = Object.keys(summary("normalization")?.rules ?? {}).length;
-    const termCount = result?.vectorization?.vocabulary_size ?? 0;
-
-    return {
-      cleaning: document ? `${document.metrics.cleaned.characters} ch` : "—",
-      normalization: summary("normalization")
-        ? `${ruleCount} rule${ruleCount === 1 ? "" : "s"}`
-        : "—",
-      tokenization: result ? `${result.stats.tokens_before_stopwords} tok` : "—",
-      stopwords: summary("stopwords") ? `${summary("stopwords")?.removed_count ?? 0} cut` : "—",
-      morphology: summary("morphology") ? `${summary("morphology")?.changed_count ?? 0} chg` : "—",
-      vectors: result?.vectorization ? `${termCount} term${termCount === 1 ? "" : "s"}` : "—",
-      classifier: classifier.result?.classification
-        ? pct(classifier.result.classification.metrics.test_accuracy, 0)
-        : "demo",
-    };
-  }, [analysis.result, selectedDoc, classifier.result]);
-
-  const warningCount = analysis.result
-    ? analysis.result.warnings.length +
-      analysis.result.documents.reduce((total, document) => total + document.warnings.length, 0)
-    : 0;
+  const dismissIntro = useCallback(() => {
+    setShowIntro(false);
+    try {
+      localStorage.setItem("nlp-studio-guide-dismissed", "1");
+    } catch {
+      // A private window may reject storage; the card simply returns next reload.
+    }
+  }, []);
 
   const running = stage === "classifier" ? classifier.status === "running" : analysis.status === "running";
   const canRun =
@@ -447,6 +432,10 @@ export default function App() {
       onTopN={handleTopN}
       onReset={handleReset}
       onRun={handleRun}
+      onHelp={() => {
+        setOptionsOpen(false);
+        setHelpOpen(true);
+      }}
       onClose={onClose}
     />
   );
@@ -461,93 +450,84 @@ export default function App() {
         disabled={!canRun}
         onLanguage={handleLanguage}
         onPreset={handlePreset}
+        onOpenOptions={() => setOptionsOpen(true)}
+        onHelp={() => setHelpOpen(true)}
         onRun={handleRun}
       />
 
-      <StageTabs active={stage} onSelect={handleStage} />
+      <StageStepper active={stage} onSelect={handleStage} />
 
-      <div className="flex min-h-0 flex-1">
-        <StageRail
-          active={stage}
-          metrics={metrics}
-          result={analysis.result}
-          warnings={warningCount}
-          onSelect={handleStage}
-        />
+      <main className="scroll-area min-h-0 flex-1">
+        <div className="mx-auto w-full max-w-[1060px] space-y-3 p-3 pb-16 md:p-5">
+          {showIntro ? (
+            <GettingStarted onOpenGuide={() => setHelpOpen(true)} onDismiss={dismissIntro} />
+          ) : null}
 
-        <main className="flex min-w-0 flex-1 flex-col">
-          <div className="scroll-area min-h-0 flex-1">
-            <div className="mx-auto w-full max-w-[1080px] space-y-3 p-3 md:p-4">
-              <SourceCard
-                mode={sourceMode}
-                onMode={handleSourceMode}
-                text={text}
-                onTextChange={handleTextChange}
-                corpus={corpus}
-                onCorpusChange={handleCorpusChange}
-                onAddCorpusSample={handleAddCorpusSample}
-                onLoadExamples={handleLoadExamples}
-                samples={bootstrap.samples}
-                activeSampleId={activeSampleId}
-                onSample={handleSample}
-                onClear={handleClear}
-                limit={bootstrap.options?.limits.text_characters ?? 20000}
-                detectedLanguage={sourceMode === "text" ? (document?.language ?? null) : null}
-                collapsed={collapsed}
-                onToggleCollapsed={() => setCollapsed((current) => !current)}
-                onOpenOptions={() => setOptionsOpen(true)}
-              />
+          <SourceCard
+            mode={sourceMode}
+            onMode={handleSourceMode}
+            text={text}
+            onTextChange={handleTextChange}
+            corpus={corpus}
+            onCorpusChange={handleCorpusChange}
+            onAddCorpusSample={handleAddCorpusSample}
+            onLoadExamples={handleLoadExamples}
+            samples={bootstrap.samples}
+            activeSampleId={activeSampleId}
+            onSample={handleSample}
+            onClear={handleClear}
+            limit={bootstrap.options?.limits.text_characters ?? 20000}
+            detectedLanguage={sourceMode === "text" ? (document?.language ?? null) : null}
+            collapsed={collapsed}
+            onToggleCollapsed={() => setCollapsed((current) => !current)}
+          />
 
-              <StatusLine
-                result={analysis.result}
-                running={analysis.status === "running"}
-                stale={stale}
-                error={analysis.error}
-              />
+          <StatusLine
+            result={analysis.result}
+            running={analysis.status === "running"}
+            stale={stale}
+            error={analysis.error}
+          />
 
-              {sourceMode === "corpus" &&
-              analysis.result?.corpus.source === "texts" &&
-              documents.length > 1 &&
-              stage !== "vectors" &&
-              stage !== "classifier" ? (
-                <DocumentPicker
-                  documents={documents}
-                  value={selectedDoc}
-                  onChange={setSelectedDoc}
-                />
-              ) : null}
+          {sourceMode === "corpus" &&
+          analysis.result?.corpus.source === "texts" &&
+          documents.length > 1 &&
+          stage !== "vectors" &&
+          stage !== "classifier" ? (
+            <DocumentPicker
+              documents={documents}
+              value={selectedDoc}
+              onChange={setSelectedDoc}
+            />
+          ) : null}
 
-              {analysis.error ? (
-                <InfoNote tone="danger" title="Run failed">
-                  {analysis.error}
-                </InfoNote>
-              ) : null}
+          {analysis.error ? (
+            <InfoNote tone="danger" title="Run failed">
+              {analysis.error}
+            </InfoNote>
+          ) : null}
 
-              <div key={stage} className="fade-in">
-                {renderStage()}
-              </div>
-            </div>
+          <div key={stage} className="fade-in">
+            {renderStage()}
           </div>
-        </main>
-
-        <div className="hidden w-[300px] flex-none border-l border-line md:block">
-          {renderInspector()}
         </div>
-      </div>
+      </main>
 
       {optionsOpen ? (
-        <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Stage options">
+        <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Stage options">
           <button
             type="button"
             className="absolute inset-0 bg-black/60"
             aria-label="Close options"
             onClick={() => setOptionsOpen(false)}
           />
-          <div className="absolute inset-y-0 right-0 w-[min(340px,92vw)] border-l border-line shadow-2xl">
+          <div className="absolute inset-y-0 right-0 w-[min(380px,94vw)] border-l border-line shadow-2xl">
             {renderInspector(() => setOptionsOpen(false))}
           </div>
         </div>
       ) : null}
+
+      {helpOpen ? <HelpDialog onClose={() => setHelpOpen(false)} /> : null}
     </div>
   );
 }

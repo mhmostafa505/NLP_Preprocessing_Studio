@@ -9,7 +9,7 @@ export function Wordmark() {
       </div>
       <div className="min-w-0 leading-tight">
         <div className="truncate text-[13px] font-semibold tracking-[-0.01em] text-text sm:hidden">
-          NLP Studio
+          NLP
         </div>
         <div className="hidden min-w-0 leading-tight sm:block">
           <div className="truncate text-[13px] font-semibold tracking-[-0.01em] text-text">

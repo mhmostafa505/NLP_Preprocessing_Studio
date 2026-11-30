@@ -1,4 +1,4 @@
-import { RotateCcw, X } from "lucide-react";
+import { CircleHelp, RotateCcw, X } from "lucide-react";
 
 import type {
   ClassifierOptions,
@@ -36,6 +36,7 @@ interface InspectorProps {
   onTopN: (topN: number) => void;
   onReset: () => void;
   onRun: () => void;
+  onHelp: () => void;
   onClose?: () => void;
 }
 
@@ -54,6 +55,7 @@ export function Inspector({
   onTopN,
   onReset,
   onRun,
+  onHelp,
   onClose,
 }: InspectorProps) {
   const meta = STAGE_MAP[stage];
@@ -65,7 +67,7 @@ export function Inspector({
         <div className="min-w-0">
           <div className="label">Stage options</div>
           <div className="mt-1 flex items-baseline gap-1.5">
-            <span className="mono text-[10px]" style={{ color: meta.color }}>
+            <span className="tnum text-[11px]" style={{ color: meta.color }}>
               {meta.index}
             </span>
             <span className="truncate text-[13px] font-medium text-text">{meta.name}</span>
@@ -125,13 +127,21 @@ export function Inspector({
         <Button variant="primary" className="w-full" loading={running} disabled={disabled} onClick={onRun}>
           {isClassifier ? (running ? "Training…" : "Train & evaluate") : running ? "Analyzing…" : "Apply & analyze"}
         </Button>
-        <p className="mt-2 mb-0 text-center text-[10px] leading-relaxed text-faint">
+        <p className="mt-2 mb-0 text-center text-[11px] leading-relaxed text-faint">
           {disabled
             ? "Add some text or pick a sample to enable the run."
             : isClassifier
               ? "Runs the bundled dataset through the full pipeline."
               : "Changes apply on the next run; the current result stays visible."}
         </p>
+        <button
+          type="button"
+          className="mx-auto mt-2 flex items-center gap-1.5 text-[11px] text-faint hover:text-text"
+          onClick={onHelp}
+        >
+          <CircleHelp size={12} />
+          How to use this studio
+        </button>
       </div>
     </aside>
   );

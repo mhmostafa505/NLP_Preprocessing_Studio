@@ -37,7 +37,7 @@ export function CorpusSource({
         {documents.map((document, index) => (
           <div key={document.key} className="rounded-[4px] border border-line bg-surface-2 p-2">
             <div className="flex items-center gap-1.5">
-              <span className="mono w-5 flex-none text-[10px] text-faint">
+              <span className="tnum w-5 flex-none text-[11px] text-faint">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <input
@@ -47,7 +47,7 @@ export function CorpusSource({
                 aria-label={`Document ${index + 1} title`}
                 onChange={(event) => update(document.key, { title: event.target.value })}
               />
-              <span className="mono w-12 flex-none text-right text-[10px] text-faint">
+              <span className="tnum w-12 flex-none text-right text-[11px] text-faint">
                 {document.text.length.toLocaleString("en-US")}
               </span>
               <button
@@ -125,7 +125,7 @@ export function CorpusSource({
           <Trash2 size={11} />
           Clear all
         </button>
-        <span className="mono ml-auto text-[10px] text-faint">
+        <span className="tnum ml-auto text-[11px] text-faint">
           {documents.length}/{MAX_UI_DOCUMENTS}
         </span>
       </div>

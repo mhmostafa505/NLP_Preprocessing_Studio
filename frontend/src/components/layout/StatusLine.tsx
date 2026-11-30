@@ -14,10 +14,14 @@ export function StatusLine({
   error: string | null;
 }) {
   const languages = result ? Object.keys(result.stats.languages) : [];
+  const warnings = result
+    ? result.warnings.length +
+      result.documents.reduce((total, document) => total + document.warnings.length, 0)
+    : 0;
 
   return (
     <div
-      className="flex min-h-[28px] flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-1.5 text-[11px] text-faint"
+      className="flex min-h-[30px] flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-1.5 text-[12px] text-faint"
       aria-live="polite"
     >
       {running ? (
@@ -31,21 +35,29 @@ export function StatusLine({
         <>
           <span>
             language{" "}
-            <span className="mono text-muted">
+            <span className="tnum text-muted">
               {languages.length ? languages.map(detectedLanguageLabel).join(" + ") : "—"}
             </span>
           </span>
           <span className="text-line-strong">/</span>
           <span>
             corpus{" "}
-            <span className="mono text-muted">
+            <span className="tnum text-muted">
               {result.corpus.documents} {result.corpus.source === "sentences" ? "sentences" : "texts"}
             </span>
           </span>
           <span className="text-line-strong">/</span>
-          <span className="mono">{ms(result.timings_ms.total)}</span>
+          <span className="tnum">{ms(result.timings_ms.total)}</span>
           <span className="text-line-strong">/</span>
-          <span>{num(result.stats.tokens)} tokens</span>
+          <span className="tnum">{num(result.stats.tokens)} tokens</span>
+          {warnings > 0 ? (
+            <>
+              <span className="text-line-strong">/</span>
+              <span className="text-yellow">
+                <span className="tnum">{warnings}</span> warnings
+              </span>
+            </>
+          ) : null}
           {stale ? (
             <>
               <span className="text-line-strong">/</span>

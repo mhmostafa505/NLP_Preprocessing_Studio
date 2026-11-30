@@ -9,8 +9,8 @@ Environment: Windows 11, Python 3.12.0, Node 24.8.0, Chrome headless (CDP) at
 
 ## Backend
 
-- [x] `GET /api/health` returns `status: ok`, version, `frontend_built` and the
-      warm-up state.
+- [x] `GET /api/health` and its `/health` alias return `status: ok`, version,
+      `frontend_built` and the warm-up state.
 - [x] `GET /api/samples` returns 12 samples and 10 sentence cases.
 - [x] `GET /api/options` returns defaults, six presets, all choice lists, limits
       and the dataset summary.
@@ -25,7 +25,21 @@ Environment: Windows 11, Python 3.12.0, Node 24.8.0, Chrome headless (CDP) at
 
 ## Frontend, desktop
 
-- [x] Cleaning: sample picker, diff view, per-step table, preset changes.
+- [x] The **Start here** card shows the three-step loop; **How to use** opens the
+      guide, and the dismiss button hides the card across reloads.
+- [x] The guide modal lists the five-step workflow and all seven stage
+      summaries; it scrolls, closes with Escape, the X or **Got it**, and does
+      not expose horizontal overflow.
+- [x] One horizontal stage stepper replaces the left rail. All seven stages are
+      reachable, the active chip uses its stage colour, and a hairline separates
+      Classifier.
+- [x] **Options** opens the active stage's settings as a right drawer on desktop;
+      Apply & analyze, reset, close and the guide link all work without losing
+      the current result.
+- [x] Typography is consistent: Instrument Sans for chrome, labels, headings and
+      stat values; IBM Plex Mono only for token/term data.
+- [x] Cleaning: sample picker, diff view, four primary stats, a noise-chip row,
+      per-step table, preset changes.
 - [x] Normalization: level sections, character diff, protected words.
 - [x] Tokenization: sentence/token tables, tokenizer comparison, chunking.
 - [x] Stopwords: method/domain controls, guards, per-token audit, removal stats.
@@ -38,12 +52,14 @@ Environment: Windows 11, Python 3.12.0, Node 24.8.0, Chrome headless (CDP) at
 - [x] Corpus mode: Text/Corpus switch, three example documents, add/remove
       rows, the `Inspect` document picker, all per-text stages, and Vectors
       showing the three document titles.
+- [x] A corpus run reports `corpus 3 texts`, collapses the editor, and exposes
+      the picker with all three titles; Vectors switches from sentences to texts.
 - [x] The corpus editor collapses after a successful run and expands again for
       editing; adding a blank row does not mark the run stale.
-- [x] The source card stays pinned while stages scroll; warnings are visible in
-      the layout.
-- [x] Keyboard focus reaches the stage rail, source controls, inspector controls
-      and actions.
+- [x] The status line reports language, corpus size, duration, tokens and the
+      warning count; warnings are visible in the layout.
+- [x] Keyboard focus reaches the stepper, source controls, options drawer and
+      actions.
 
 ## Frontend, themes
 
@@ -54,23 +70,28 @@ Environment: Windows 11, Python 3.12.0, Node 24.8.0, Chrome headless (CDP) at
 - [x] Light mode checked on cleaning, normalization, tokenization, stopwords,
       morphology, vectors and classifier: notes, diffs, removed chips, heatmap,
       confusion matrix and yellow/pink text all stay readable.
-- [x] Light mode checked in corpus mode at 390 px.
+- [x] The guide, options drawer and corpus editor were also checked in light
+      mode, including at 390 px.
 
 ## Frontend, mobile (390 px)
 
-- [x] Header fits: compact wordmark, language switch, theme toggle, Analyze.
-- [x] Status line wraps without clipping.
-- [x] Stage tabs scroll horizontally; stage actions wrap.
-- [x] Inspector opens as a drawer and closes without losing results.
+- [x] Header fits: four-bar mark plus `NLP`, language switch, Options icon,
+      theme toggle and the compact **Run** button.
+- [x] The status line wraps without clipping.
+- [x] The stage stepper scrolls horizontally; active and short labels stay
+      readable, and stage actions wrap.
+- [x] Options opens as a 94vw drawer; its header, scrolling settings and sticky
+      Apply footer all fit, and the guide link at the bottom works.
+- [x] The guide modal fits the viewport, scrolls internally and closes cleanly.
 - [x] Corpus editor rows and footer wrap without horizontal overflow; the
       document picker wraps below the status line.
 - [x] Wide tables scroll inside their panel, not the page. Page width equals the
-      390 px viewport in corpus mode.
+      390 px viewport in corpus mode and with the guide open.
 
 ## Build and serving
 
 - [x] `npm run typecheck` passes.
-- [x] `npm run build` passes; bundle ≈ 252 kB JS (≈ 75 kB gzip) and ≈ 34 kB CSS.
+- [x] `npm run build` passes; bundle ≈ 258 kB JS (≈ 77 kB gzip) and ≈ 35 kB CSS.
 - [x] `python run.py` serves the built SPA and the API on one port.
 - [x] `NLP_WARMUP=0` starts without loading Hazm/WordNet/ML models.
 

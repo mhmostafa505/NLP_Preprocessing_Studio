@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 import type { CorpusDraft, Sample, SamplesPayload } from "../../types";
 import { cx } from "../../utils/format";
@@ -26,7 +26,6 @@ export function SourceCard({
   detectedLanguage,
   collapsed,
   onToggleCollapsed,
-  onOpenOptions,
 }: {
   mode: SourceMode;
   onMode: (mode: SourceMode) => void;
@@ -44,7 +43,6 @@ export function SourceCard({
   detectedLanguage: string | null;
   collapsed: boolean;
   onToggleCollapsed: () => void;
-  onOpenOptions: () => void;
 }) {
   const activeDocuments = corpus.filter((document) => document.text.trim().length > 0);
   const corpusCharacters = activeDocuments.reduce((total, document) => total + document.text.length, 0);
@@ -63,7 +61,7 @@ export function SourceCard({
             onChange={onMode}
             label="Source mode"
           />
-          <span className={cx("mono whitespace-nowrap text-[10px]", overLimit ? "text-pink" : "text-faint")}>
+          <span className={cx("tnum whitespace-nowrap text-[11px]", overLimit ? "text-pink" : "text-faint")}>
             {mode === "text"
               ? `${text.length.toLocaleString("en-US")} / ${limit.toLocaleString("en-US")}`
               : `${activeDocuments.length} doc${activeDocuments.length === 1 ? "" : "s"} · ${corpusCharacters.toLocaleString("en-US")} ch`}
@@ -75,14 +73,6 @@ export function SourceCard({
           ) : null}
         </div>
         <div className="flex flex-none items-center gap-1">
-          <button
-            type="button"
-            className="btn btn-ghost !h-7 !px-2 !text-[11px] md:hidden"
-            onClick={onOpenOptions}
-          >
-            <SlidersHorizontal size={12} />
-            Options
-          </button>
           <button
             type="button"
             className="btn btn-ghost btn-icon !h-7 !w-7"

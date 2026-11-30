@@ -35,8 +35,8 @@ These are principles, not templates to copy:
   job: 1–2 backgrounds, 3–5 component states, 6–8 borders, 9–10 solid fills,
   11–12 text. The palette below follows that structure, which keeps four
   accents from turning into decoration.
-- **Linear** — dense typographic hierarchy, metadata in monospace, quiet chrome,
-  content first. The stage rail and run ledger borrow that discipline.
+- **Linear** — dense typographic hierarchy, metadata in tabular numbers, quiet
+  chrome, content first. The stage stepper and status line borrow that discipline.
 - **PostHog** — functional colour and playful density. We keep the density and
   the honesty, but colour appears only where it carries meaning.
 - **Refero** — a curated catalogue of real product interfaces; useful for
@@ -54,7 +54,7 @@ Pink scales, with custom graphite neutrals.
 | Token | Value | Role |
 | --- | --- | --- |
 | `--bg` | `#0b0f13` | page background |
-| `--surface` | `#11161b` | cards, rail |
+| `--surface` | `#11161b` | cards, top bar, stepper |
 | `--surface-2` | `#171d24` | inputs, hover, active stage |
 | `--surface-3` | `#1d242c` | raised rows, code |
 | `--border` | `#232c35` | default separators |
@@ -91,7 +91,7 @@ The toggle in the top bar stores `nlp-studio-theme` in `localStorage`; an inline
 script in `index.html` applies the saved theme before first paint, so a light
 user never sees a dark flash.
 
-**Stage colours** (used for the rail dot, active rule and small indices only):
+**Stage colours** (used for the stepper index and the active border only):
 
 | Stage | Colour |
 | --- | --- |
@@ -103,19 +103,22 @@ user never sees a dark flash.
 | 06 Vectors & search | mint |
 | 07 Classifier | yellow |
 
-The rail is therefore a spectrum, but the active state is still one clear
+The stepper is therefore a spectrum, but the active state is still one clear
 surface tint. Data panels use mint for kept/positive, pink for removed/negative,
 yellow for caveats, sky for queries and links.
 
 ### Typography
 
-- **Instrument Sans** for the interface. Distinctive enough to avoid the default
-  Inter look, still neutral at 12–15px. Weights 400/500/600.
-- **IBM Plex Mono** for tokens, numbers, timings, stage indices and metadata.
-  `font-variant-numeric: tabular-nums` everywhere numbers align.
+- **Instrument Sans** carries the entire interface, including labels, headings,
+  buttons and stat values. Weights 400/500/600.
+- **IBM Plex Mono** is reserved for actual text data: tokens, terms, source
+  snippets and numeric table cells. It is not used for chrome labels or headings,
+  so the interface reads as one typeface with a data face, not a patchwork.
 - **Vazirmatn** for Persian content, loaded with `lang="fa"` / `dir="rtl"`.
-- Base 13px chrome; 15px content; 11px uppercase labels with `0.06em` tracking;
-  1.55 line height for prose, 1.3 for tables.
+- Base 14px; 15px content; 11px uppercase labels with `0.045em` tracking; 1.55
+  line height for prose, 1.3 for tables.
+- Numbers use `font-variant-numeric: tabular-nums` in stat cards and status lines,
+  so they align without switching typeface.
 - Spacing on a 4px grid: 8 / 12 / 16 / 24 / 32.
 - Radius: 6px cards, 4px inputs, 999px only for status pills.
 - Borders do the structural work; shadows are limited to popovers
@@ -127,15 +130,16 @@ yellow for caveats, sky for queries and links.
 
 1. A 20px wordmark square made of four 4px spectrum bars (sky, mint, yellow,
    pink), followed by the name and a hairline divider.
-2. The stage rail has a 1px vertical spine with a 6px coloured dot per stage;
-   the active item uses its own colour as a 2px left rule and an 8% tint.
-3. A **run ledger** at the bottom of the rail: duration, token count and warning
-   count in monospace, separated by hairlines. It makes the app feel like an
-   instrument rather than a form.
-4. Section headers use a mono index (`/ 03`) and an uppercase label, with a
-   hairline that runs to the right edge.
+2. A horizontal stage stepper with a numbered chip per stage. The active chip uses
+   its stage colour as a border and a quiet surface tint; a hairline separates
+   **07 Classifier** from the six preprocessing stages.
+3. A status line under the source card: language, corpus size, duration, tokens
+   and warnings, separated by hairlines. It replaces the old rail ledger.
+4. Section headers use a tabular step index, an uppercase label and a hairline.
 5. The source card header behaves like a file header: a `Text | Corpus` switch,
    character or document count, detected language, and the sample picker.
+6. A dismissible **Start here** card and a **How to use** dialog explain the
+   three-step loop and the seven screens without leaving the app.
 
 ### Anti-patterns (explicitly banned)
 
@@ -146,63 +150,71 @@ power of AI" copy, no fake charts with random data.
 
 ## 3. Layout
 
-### Desktop (≥ 1180px)
+### One column, one path
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│  NLP Preprocessing Studio            Auto | FA | EN   Preset   [Analyze] │  56px
-├────────────┬────────────────────────────────────────────┬────────────────┤
-│ 01 Clean   │  Source text                        312 ch │  Cleaning      │
-│ 02 Norm    │  ┌──────────────────────────────────────┐  │  options       │
-│ 03 Token   │  │ textarea                             │  │  …             │
-│ 04 Stop    │  └──────────────────────────────────────┘  │                │
-│ 05 Morph   │  [sample ▾] [clear]        42 ms · 2 warn  │  Advanced ▸    │
-│ 06 Vectors │  ────────────────────────────────────────  │                │
-│ ─────────  │  Cleaned text            Diff | Cleaned    │                │
-│ 07 Classify│  …stage output…                            │                │
-└────────────┴────────────────────────────────────────────┴────────────────┘
+│  NLP Studio        Auto | FA | EN   Preset   Options  ?   ◐   [Analyze]  │  56px
+├──────────────────────────────────────────────────────────────────────────┤
+│  01 Cleaning   02 Normalization   03 Tokenization   …   07 Classifier    │  44px
+├──────────────────────────────────────────────────────────────────────────┤
+│                    centered column, max 1060px                           │
+│  ┌────────────────────────────────────────────────────────────────────┐  │
+│  │ Start here · three steps                             [How to use]  │  │
+│  └────────────────────────────────────────────────────────────────────┘  │
+│  ┌────────────────────────────────────────────────────────────────────┐  │
+│  │ Text | Corpus  134 / 20,000                          [collapse]    │  │
+│  │ textarea / document rows                                           │  │
+│  └────────────────────────────────────────────────────────────────────┘  │
+│  language Persian / corpus 2 sentences / 32 ms / 2 warnings              │
+│  STEP 01 ── PREPROCESSING                                                │
+│  Cleaning                                                                │
+│  …stats, diff, steps, warnings…                                          │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
-- Top bar: wordmark left; language segmented control, preset select, theme
-  toggle and the primary **Analyze** button right. The button shows a small
-  unrun-changes dot when options changed after the last run.
-- Left rail (224px): numbered stage list. Each item shows the stage number, the
-  name, and one live metric (`12 tok`, `3 rules`). Active item gets a 2px stage
-  colour left rule and an 8% tint. A divider separates the six course stages from
-  **07 Classifier**, labelled "Applied demo".
-- Center (fluid): a source card that can collapse to one line, then the active
-  stage output. It scrolls independently of the rail. In corpus mode the source
-  card holds a stacked document editor (title + text per row, up to 20 rows) and
-  collapses after a successful run; a document picker above the stage chooses
-  which document the per-text stages inspect.
-- Right inspector (320px): options for the active stage only. Common controls
-  are visible; advanced groups are collapsed. A "Reset to preset" link sits at
-  the top. It scrolls independently.
-- A thin status line under the source card: run duration, warning count,
-  detected language. No permanent footer.
+- Top bar: wordmark left; language segmented control, preset select, Options,
+  guide, theme toggle and the primary **Analyze** button right. The button shows
+  a small unrun-changes dot when options changed after the last run.
+- A horizontal stage stepper replaces the old left rail. It scrolls sideways
+  when the viewport is narrow and keeps all seven stages in one line of sight.
+- Main column (fluid, max 1060px): a dismissible **Start here** card, the source
+  card, the status line and the active stage. Nothing is permanently docked to
+  the right, so the text and its evidence get the full width.
+- Options open as a **drawer** from the right on every screen size (380px, or
+  94vw on phones). It holds only the active stage's settings, the apply button
+  and a link back to the guide. It closes on run.
+- In corpus mode the source card holds a stacked document editor (title + text
+  per row, up to 20 rows) and collapses after a successful run; a document
+  picker above the stage chooses which document the per-text stages inspect.
 
-### Tablet / mobile (< 900px)
+### Tablet / mobile
 
-- Rail becomes a horizontally scrollable chip row under the top bar.
-- Inspector becomes an **Options** drawer opened from a button next to the
-  source card; it closes on run.
-- Source card collapses by default after a successful run.
-- In corpus mode the editor collapses after every successful run, and the
-  document picker wraps under the status line.
+- The stepper remains a horizontally scrollable chip row under the top bar.
+- The wordmark shortens to the four-bar mark plus `NLP` below 640px; preset and
+  guide text disappear first, then only icons remain.
+- The Analyze label becomes **Run** below 640px.
+- The Options drawer is 94vw wide and its footer stays visible while the
+  settings scroll.
+- The source card collapses after a successful run, and the document picker
+  wraps under the status line.
+- The guide modal becomes a single scrollable column with a fixed footer.
 
 ## 4. Stage screens
 
-Every stage shares a header: number, title, one-sentence purpose, and an info
-note where the method has a known limitation.
+Every stage shares a header: a `STEP 0n` index, title, one-sentence purpose, and an
+info note where the method has a known limitation.
 
 ### 01 Cleaning
 
 - Inline diff of source → cleaned (`diff` package), with a "Cleaned" toggle.
-- Stat chips: characters, words, URLs, emails, mentions, hashtags, emoji, PII.
+- Four primary stats (characters, removed, reduction, words), followed by a
+  compact row of only the noise that was actually found (URLs, mentions,
+  hashtags, emoji, numbers, emails, invisible characters, PII).
 - Step list with `changed` badges; unchanged steps stay visible but muted.
 - Amber notes for lost signal (emoji removed, numbers removed, punctuation
   removed after the sentence snapshot).
-- Inspector: URL/email/mention policy, hashtag policy, emoji, numbers,
+- Options: URL/email/mention policy, hashtag policy, emoji, numbers,
   punctuation, elongation, PII, invisible characters, whitespace.
 
 ### 02 Normalization
@@ -212,7 +224,7 @@ note where the method has a known limitation.
 - ZWNJ before/after counter; an optional "show ZWNJ" toggle renders a thin
   marker inside text so invisible characters become visible.
 - Idempotence pill: **stable** / **unstable** with the warning text.
-- Inspector: Unicode form, Arabic variants, digits, diacritics, tatweel, ZWNJ
+- Options: Unicode form, Arabic variants, digits, diacritics, tatweel, ZWNJ
   mode, spacing, colloquial map, protected words, casefold, contractions.
 
 ### 03 Tokenization
@@ -222,7 +234,7 @@ note where the method has a known limitation.
 - Comparison table: method, tokens, unique, time, sample. The active method row
   is highlighted; failed methods show their error inline.
 - Chunk windows appear only when chunking is enabled.
-- Inspector: method, sentence splitting, punctuation, minimum length, ZWNJ
+- Options: method, sentence splitting, punctuation, minimum length, ZWNJ
   handling, chunk size/overlap.
 
 ### 04 Stopwords
@@ -236,7 +248,7 @@ note where the method has a known limitation.
 - IDF table when the statistical method is active; unreliable estimates are
   labelled, not hidden.
 - ML method shows its CV accuracy and the silver-label caveat in the panel.
-- Inspector: method, domain list, custom words (chips input), negation and
+- Options: method, domain list, custom words (chips input), negation and
   interrogative guards, IDF threshold, minimum frequency.
 
 ### 05 Morphology
@@ -249,7 +261,7 @@ note where the method has a known limitation.
 - POS-effect table for English; protected terms list.
 - Known failures are notes, not footnotes: `studies → studi`, `بیمارستان →
   بیمارس`, dictionary gaps.
-- Inspector: method (none/stem/lemma), English stemmer, English POS, Persian
+- Options: method (none/stem/lemma), English stemmer, English POS, Persian
   backend, protected terms.
 
 ### 06 Vectors & search
@@ -262,7 +274,7 @@ note where the method has a known limitation.
   preview is behind a disclosure.
 - Query field + ranked results with matched terms.
 - Persistent note: "Cosine over TF-IDF measures shared tokens, not meaning."
-- Inspector: BoW/TF-IDF, n-gram range, min_df, max features, binary, sublinear
+- Options: BoW/TF-IDF, n-gram range, min_df, max features, binary, sublinear
   TF, lowercase, top-k, minimum score.
 
 ### 07 Classifier (applied demo)
@@ -273,10 +285,17 @@ note where the method has a known limitation.
 - Confusion matrix, per-class table, prediction table with confidence.
 - Top coefficients in two columns (positive / negative).
 - Warning list from the run is shown verbatim.
-- Inspector: classifier, test size, CV folds, class weight, language.
+- Options: classifier, test size, CV folds, class weight, language.
 
 ## 5. Interaction and state
 
+- **Onboarding.** A dismissible **Start here** card states the three-step loop.
+  The **How to use** dialog holds the full guide and the seven stage summaries;
+  it is reachable from the top bar on wide screens and from the Options footer
+  everywhere. Dismissing the card stores `nlp-studio-guide-dismissed` locally.
+- **Options drawer.** The sliders button opens the active stage's settings on
+  every screen size. Changes are local until **Apply & analyze**; the drawer
+  closes on run, Escape, or a backdrop click.
 - **One analysis call** powers stages 01–06: `POST /api/analyze` in text mode,
   `POST /api/corpus` in corpus mode. Text mode turns sentences into the corpus
   for vectors/search; corpus mode uses the typed documents and their titles, and
@@ -290,16 +309,17 @@ note where the method has a known limitation.
 - First load runs the first Persian sample automatically; the user can switch
   to a sample or type custom text. Empty text returns an empty analysis with a
   warning instead of an error.
-- Running state: the Analyze button shows a spinner, the output area keeps its
-  previous content at 60% opacity with a 2px mint progress bar on top. No
-  full-screen overlay, no layout jump.
+- Running state: the Analyze button shows a spinner and the status line says the
+  pipeline is running. The previous result stays visible; there is no full-screen
+  overlay and no layout jump.
 - Errors: inline banner above the output with the server message; the previous
   result stays visible.
-- Stale state: changing any option or the text marks the result as stale (dot
-  on Analyze, small "not applied" label in the status line).
+- Stale state: changing any option or the text marks the result as stale (dot on
+  the run button, "changes not applied" in the status line).
 - Token lists longer than 400 items are truncated with a "show all" control.
-- The only persisted state is the theme choice in `localStorage`; a reload
-  otherwise starts clean.
+- Two preferences are stored locally: the theme (`nlp-studio-theme`) and the
+  dismissed onboarding card (`nlp-studio-guide-dismissed`). A reload otherwise
+  starts clean.
 
 ## 6. Persian and bidirectional text
 
@@ -313,19 +333,20 @@ note where the method has a known limitation.
 
 ## 7. Components
 
-`AppShell`, `TopBar`, `ThemeToggle`, `StageRail`, `SourceCard`, `TextSource`,
-`CorpusSource`, `DocumentPicker`, `Inspector`, `RunButton`, `StatusLine`,
-`WarningList`, `StatChip`, `DiffText`, `TokenChips`, `DataTable`, `ScoreBar`,
-`Heatmap`, `MetricCard`, `ConfusionMatrix`, `EmptyState`, `InfoNote`, `Section`
-(collapsible), `ChipInput`.
+`AppShell`, `TopBar`, `StageStepper`, `GettingStarted`, `HelpDialog`,
+`ThemeToggle`, `SourceCard`, `TextSource`, `CorpusSource`, `DocumentPicker`,
+`Inspector`, `RunButton`, `StatusLine`, `WarningList`, `StatChip`, `DiffText`,
+`TokenChips`, `DataTable`, `ScoreBar`, `Heatmap`, `MetricCard`,
+`ConfusionMatrix`, `EmptyState`, `InfoNote`, `Section` (collapsible),
+`ChipInput`.
 
 Files:
 
 ```
 frontend/src/
-  api.ts              typed fetch helpers
-  types.ts            response types mirrored from the API
-  state/useAnalysis.ts
+  api/client.ts        typed fetch helpers
+  types/index.ts       response types mirrored from the API
+  hooks/useAnalysis.ts
   components/…
   stages/CleaningStage.tsx … ClassifierStage.tsx
   App.tsx
@@ -336,12 +357,15 @@ frontend/src/
 ## 8. Accessibility and quality bar
 
 - WCAG AA contrast for text and controls; visible 2px focus ring in `--sky`.
-- Stage rail is a real navigation list with `aria-current="page"`.
-- Buttons have text labels or `aria-label`; icons are decorative.
+- The stage stepper is a real navigation list with `aria-current="page"`.
+- Buttons have text labels or `aria-label`; the run button has a stable
+  accessible name even though its visible label changes from Run to Analyze.
 - Run status is announced through `aria-live="polite"`.
 - Tables have proper headers and captions.
-- Keyboard: tab order follows rail → source → output → inspector; Escape closes
-  the mobile options drawer.
+- Keyboard: tab order follows stepper → source → output → options; Escape closes
+  the options drawer and the guide.
+- The guide modal is labelled, scrollable, and dismissible with Escape or the
+  Got it button.
 - Typecheck and production build must pass. Pure formatting helpers get small
   Vitest tests if time allows; otherwise the README says the frontend is
   verified by typecheck, build and a manual checklist. No overclaiming.
