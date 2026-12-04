@@ -82,7 +82,7 @@ export function NumberField({
     <Field label={label} hint={hint} htmlFor={id}>
       <input
         id={id}
-        className="input !w-[86px] text-right"
+        className="input !w-[86px] text-center"
         type="number"
         value={value}
         min={min}

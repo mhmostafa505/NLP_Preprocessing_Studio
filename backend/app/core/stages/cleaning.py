@@ -162,6 +162,29 @@ def _emoji_label(match: regex.Match[str]) -> str:
     return ":" + "_".join(names) + ":" if names else ""
 
 
+EMOJI_SENTINEL = "\ue000"
+
+
+def _remove_emoji(text: str) -> str:
+    """Replace interior emoji with one space and delete edge emoji.
+
+    An emoji between two words keeps a space so ``سلام😀خوبی`` still splits
+    into two tokens.  An emoji at the start or end of the text (or of a line)
+    is deleted outright, so no leading or trailing space is left behind.
+    """
+    marked = EMOJI_RE.sub(EMOJI_SENTINEL, text)
+    run_re = re.compile(rf"[ \t]*{EMOJI_SENTINEL}+[ \t]*")
+
+    def repl(match: re.Match[str]) -> str:
+        before = marked[match.start() - 1] if match.start() > 0 else ""
+        after = marked[match.end()] if match.end() < len(marked) else ""
+        if before and after and not before.isspace() and not after.isspace():
+            return " "
+        return ""
+
+    return run_re.sub(repl, marked)
+
+
 def _strip_punctuation(text: str) -> str:
     return "".join(" " if unicodedata.category(c).startswith("P") else c for c in text)
 
@@ -300,7 +323,7 @@ def clean_text(source: str, options: CleaningOptions | None = None) -> CleaningR
 
     # 5. Emoji: keep, remove, or turn into a readable label.
     if options.emoji is EmojiPolicy.remove:
-        apply("emoji", lambda t: EMOJI_RE.sub(" ", t))
+        apply("emoji", _remove_emoji)
     elif options.emoji is EmojiPolicy.label:
         apply("emoji", lambda t: EMOJI_RE.sub(_emoji_label, t))
 

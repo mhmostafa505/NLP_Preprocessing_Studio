@@ -375,6 +375,10 @@ export interface DocumentResult {
   sentence_source_used: boolean;
   sentences: string[];
   tokens: string[];
+  /** Raw tokenizer output, before stopword filtering. */
+  tokenization_tokens: string[];
+  /** Tokens that survived the stopword stage, before morphology. */
+  stopword_tokens: string[];
   removed_stopwords: string[];
   chunks: string[][];
   top_terms: { term: string; count: number }[];
@@ -401,6 +405,13 @@ export interface VectorTopTerm {
   term: string;
   weight: number;
   df: number;
+  /** Present for TF-IDF, absent for raw BoW. */
+  idf?: number;
+}
+
+export interface VectorTermMatrixRow {
+  document: number;
+  weights: number[];
 }
 
 export interface VectorizationInfo {
@@ -413,6 +424,10 @@ export interface VectorizationInfo {
   top_terms: VectorTopTerm[];
   documents_top_terms: { document: number; terms: { term: string; weight: number }[] }[];
   documents_top_terms_truncated: boolean;
+  /** Exact weights for the displayed global terms (heatmap source). */
+  term_matrix_terms: string[];
+  term_matrix: VectorTermMatrixRow[];
+  term_matrix_truncated: boolean;
   weight_note: string | null;
   options: JsonObject | null;
   warnings: string[];

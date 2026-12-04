@@ -76,6 +76,15 @@ def test_emoji_keep_remove_label() -> None:
     assert "smiling_face" in labelled.lower()
 
 
+def test_emoji_removal_spaces_interior_and_trims_edges() -> None:
+    options = CleaningOptions(emoji=EmojiPolicy.remove)
+    assert clean_text("سلام😀خوبی", options).text == "سلام خوبی"
+    assert clean_text("😀سلام", options).text == "سلام"
+    assert clean_text("سلام😀", options).text == "سلام"
+    assert clean_text("😀😀سلام😀😀", options).text == "سلام"
+    assert clean_text("😀", options).text == ""
+
+
 def test_invisible_removed_but_zwnj_and_zwj_kept() -> None:
     text = "می\u200cروم\u200f خوب\u200b است 😍\u200d😍"
     output = clean_text(text, CleaningOptions()).text

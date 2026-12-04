@@ -60,6 +60,33 @@ def test_single_text_runs_every_stage_in_order() -> None:
     json.dumps(result.to_dict(), ensure_ascii=False)
 
 
+def test_document_exposes_tokenization_and_stopword_snapshots() -> None:
+    result = run_pipeline(
+        "The movie is good.",
+        _english_options(morphology={"method": MorphologyMethod.none}),
+    )
+    document = result.documents[0]
+    assert document["tokenization_tokens"] == ["the", "movie", "is", "good"]
+    assert document["stopword_tokens"] == ["movie", "good"]
+    assert document["tokens"] == document["stopword_tokens"]
+
+
+def test_placeholders_stay_uppercase_through_late_stages() -> None:
+    result = run_pipeline(
+        "Price 123 for 456",
+        _english_options(cleaning={"numbers": "placeholder"}),
+        detail=False,
+    )
+    document = result.documents[0]
+    assert "<NUM>" in document["tokenization_tokens"]
+    assert "<NUM>" in document["stopword_tokens"]
+    assert "<NUM>" in document["tokens"]
+    assert "<num>" not in document["tokens"]
+    assert "<NUM>" in result.vectorization["term_matrix_terms"] or any(
+        term["term"] == "<NUM>" for term in result.vectorization["top_terms"]
+    )
+
+
 def test_single_text_uses_sentences_as_corpus() -> None:
     result = run_pipeline(ENGLISH, _english_options(), query="friendly staff")
 

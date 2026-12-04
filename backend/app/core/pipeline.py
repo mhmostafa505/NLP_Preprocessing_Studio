@@ -338,6 +338,11 @@ def _document_dict(
         ),
         "sentences": list(processed.tokenization.sentences),
         "tokens": tokens,
+        # Raw tokenizer output and the tokens kept by the stopword stage are
+        # exposed separately so each stage can show its own snapshot instead of
+        # the final morphology output.
+        "tokenization_tokens": list(processed.tokenization.tokens),
+        "stopword_tokens": list(processed.stopwords.tokens),
         "removed_stopwords": list(processed.stopwords.removed),
         "chunks": [list(chunk) for chunk in processed.tokenization.chunks],
         "top_terms": top_terms(tokens, options.top_n, casefold=True),
@@ -384,6 +389,9 @@ def _vectorization_summary(result: Any) -> dict[str, Any]:
         "documents_top_terms_truncated": result.stats.get(
             "documents_top_terms_truncated", False
         ),
+        "term_matrix_terms": result.stats.get("term_matrix_terms", []),
+        "term_matrix": result.stats.get("term_matrix", []),
+        "term_matrix_truncated": result.stats.get("term_matrix_truncated", False),
         "weight_note": result.stats.get("weight_note"),
         "options": result.stats.get("options"),
         "warnings": list(result.warnings),

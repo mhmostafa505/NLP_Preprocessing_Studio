@@ -28,6 +28,7 @@ from backend.app.core.config import (
     TokenizerMethod,
 )
 from backend.app.core.language import detect_language
+from backend.app.core.placeholders import PLACEHOLDER_RE
 from backend.app.core.metrics import grapheme_count
 
 ZWNJ = "\u200c"
@@ -200,35 +201,74 @@ def _resolve_method(options: TokenizationOptions, language: str) -> str:
     return "regex"
 
 
+def _mask_placeholders(text: str) -> tuple[str, dict[str, str]]:
+    """Swap ``<NUM>`` style labels for word-like masks before tokenizing.
+
+    A tokenizer splits on ``<`` and ``>``, so an unmasked ``<NATIONAL_ID>``
+    becomes ``NATIONAL_ID`` and later stages can no longer recognise it as a
+    cleaning label.  The masks are alphanumeric, so every tokenizer keeps them
+    as one token, and they are restored byte-for-byte afterwards.
+    """
+    mapping: dict[str, str] = {}
+
+    def replace(match: re.Match[str]) -> str:
+        # Letters only: Hazm and NLTK split camel-case words and digit
+        # boundaries, which would shred the mask into separate tokens.
+        index = len(mapping)
+        suffix = ""
+        while True:
+            suffix = chr(ord("a") + index % 26) + suffix
+            index = index // 26 - 1
+            if index < 0:
+                break
+        mask = f"zxqplaceholder{suffix}zqx"
+        mapping[mask] = match.group(0)
+        return mask
+
+    return PLACEHOLDER_RE.sub(replace, text), mapping
+
+
+def _restore_placeholders(
+    tokens: list[str], mapping: dict[str, str]
+) -> list[str]:
+    if not mapping:
+        return tokens
+    return [mapping.get(token, token) for token in tokens]
+
+
 def _raw_tokens(
     text: str,
     method: str,
     options: TokenizationOptions,
 ) -> tuple[list[str], str | None]:
     """Return raw tokens and an optional fallback warning."""
+    masked, placeholders = _mask_placeholders(text)
+
     if method == "regex":
         pattern = TOKEN_WITH_PUNCT_RE if options.keep_punctuation else TOKEN_RE
-        return pattern.findall(text), None
-
-    if method == "whitespace":
-        return text.split(), None
-
-    if method == "hazm":
+        tokens, warning = pattern.findall(masked), None
+    elif method == "whitespace":
+        tokens, warning = masked.split(), None
+    elif method == "hazm":
         try:
-            return _hazm_tokenize(text), None
+            tokens, warning = _hazm_tokenize(masked), None
         except Exception as exc:  # noqa: BLE001 - optional dependency at runtime
             pattern = TOKEN_WITH_PUNCT_RE if options.keep_punctuation else TOKEN_RE
-            return pattern.findall(text), f"Hazm tokenizer unavailable ({exc}); regex tokenizer used."
-
-    if method == "nltk":
+            tokens = pattern.findall(masked)
+            warning = f"Hazm tokenizer unavailable ({exc}); regex tokenizer used."
+    elif method == "nltk":
         try:
-            return _nltk_tokenize(text), None
+            tokens, warning = _nltk_tokenize(masked), None
         except Exception as exc:  # noqa: BLE001 - optional dependency at runtime
             pattern = TOKEN_WITH_PUNCT_RE if options.keep_punctuation else TOKEN_RE
-            return pattern.findall(text), f"NLTK tokenizer unavailable ({exc}); regex tokenizer used."
+            tokens = pattern.findall(masked)
+            warning = f"NLTK tokenizer unavailable ({exc}); regex tokenizer used."
+    else:
+        pattern = TOKEN_WITH_PUNCT_RE if options.keep_punctuation else TOKEN_RE
+        tokens = pattern.findall(masked)
+        warning = f"Unknown tokenizer '{method}'; regex tokenizer used."
 
-    pattern = TOKEN_WITH_PUNCT_RE if options.keep_punctuation else TOKEN_RE
-    return pattern.findall(text), f"Unknown tokenizer '{method}'; regex tokenizer used."
+    return _restore_placeholders(tokens, placeholders), warning
 
 
 def _tokenize_tokens(

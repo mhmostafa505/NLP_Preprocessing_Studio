@@ -6,6 +6,7 @@ import type {
   MorphologyOptions,
   NormalizationOptions,
   PipelineOptions,
+  Preset,
   StageId,
   StopwordOptions,
   TokenizationOptions,
@@ -34,6 +35,7 @@ interface InspectorProps {
   onVectorization: (patch: Partial<VectorizationOptions>) => void;
   onClassification: (patch: Partial<ClassifierOptions>) => void;
   onTopN: (topN: number) => void;
+  onPreset: (preset: Preset) => void;
   onReset: () => void;
   onRun: () => void;
   onHelp: () => void;
@@ -53,6 +55,7 @@ export function Inspector({
   onVectorization,
   onClassification,
   onTopN,
+  onPreset,
   onReset,
   onRun,
   onHelp,
@@ -97,7 +100,14 @@ export function Inspector({
       </div>
 
       <div className="scroll-area min-h-0 flex-1 px-3.5 py-2">
-        {stage === "cleaning" ? <CleaningInspector value={options.cleaning} onChange={onCleaning} /> : null}
+        {stage === "cleaning" ? (
+          <CleaningInspector
+            value={options.cleaning}
+            preset={options.preset}
+            onPreset={onPreset}
+            onChange={onCleaning}
+          />
+        ) : null}
         {stage === "normalization" ? (
           <NormalizationInspector value={options.normalization} onChange={onNormalization} />
         ) : null}

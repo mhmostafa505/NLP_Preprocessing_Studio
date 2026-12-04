@@ -22,6 +22,7 @@ from typing import Any, Callable
 import numpy as np
 
 from backend.app.core.config import VectorizationOptions, VectorizerMethod
+from backend.app.core.placeholders import is_placeholder
 
 
 @dataclass
@@ -55,7 +56,9 @@ def _validate_documents(documents: list[list[str]]) -> list[list[str]]:
 def _make_analyzer(options: VectorizationOptions) -> Callable[[list[str]], list[str]]:
     def analyzer(document: list[str]) -> list[str]:
         tokens = [
-            token.casefold() if options.lowercase else token
+            token
+            if is_placeholder(token) or not options.lowercase
+            else token.casefold()
             for token in document
             if token
         ]
@@ -104,21 +107,60 @@ def _top_terms(
     matrix: Any,
     names: list[str],
     limit: int,
+    idf_values: list[float] | None = None,
 ) -> list[dict[str, Any]]:
     if not names or matrix is None:
         return []
     totals = np.asarray(matrix.sum(axis=0)).ravel()
     document_frequency = np.asarray((matrix > 0).sum(axis=0)).ravel()
     order = np.argsort(-totals, kind="stable")[:limit]
-    return [
-        {
+    rows: list[dict[str, Any]] = []
+    for index in order:
+        if totals[index] <= 0:
+            continue
+        row: dict[str, Any] = {
             "term": names[index],
             "weight": round(float(totals[index]), 4),
             "df": int(document_frequency[index]),
         }
-        for index in order
-        if totals[index] > 0
-    ]
+        if idf_values is not None:
+            row["idf"] = round(float(idf_values[index]), 4)
+        rows.append(row)
+    return rows
+
+
+def _term_matrix(
+    matrix: Any,
+    names: list[str],
+    top_terms: list[dict[str, Any]],
+    document_limit: int = 20,
+    term_limit: int = 12,
+) -> tuple[list[str], list[dict[str, Any]], bool]:
+    """Return exact weights for the displayed global terms.
+
+    The per-document top-term lists only contain each document's own strongest
+    features.  A heatmap built from those lists shows zero for a term that is
+    present but merely not in that document's top five.  This helper reads the
+    real matrix instead, so every displayed cell is the true weight.
+    """
+    if matrix is None or not top_terms:
+        return [], [], False
+
+    index_of = {name: index for index, name in enumerate(names)}
+    selected = [row["term"] for row in top_terms[:term_limit]]
+    columns = [index_of[name] for name in selected if name in index_of]
+    selected = [name for name in selected if name in index_of]
+
+    rows: list[dict[str, Any]] = []
+    for document in range(min(matrix.shape[0], document_limit)):
+        dense = matrix.getrow(document).toarray().ravel()
+        rows.append(
+            {
+                "document": document,
+                "weights": [round(float(dense[column]), 4) for column in columns],
+            }
+        )
+    return selected, rows, matrix.shape[0] > document_limit
 
 
 def _document_top_terms(
@@ -168,6 +210,9 @@ def _empty_result(
         "top_terms": [],
         "documents_top_terms": [],
         "documents_top_terms_truncated": False,
+        "term_matrix_terms": [],
+        "term_matrix": [],
+        "term_matrix_truncated": False,
         "options": options.model_dump(mode="json"),
     }
     return VectorizationResult(
@@ -226,8 +271,14 @@ def vectorize_documents(
         return _empty_result(options, document_count, warnings)
 
     names = [str(name) for name in vectorizer.get_feature_names_out().tolist()]
-    top_terms = _top_terms(matrix, names, limit=20)
+    idf_values: list[float] | None = None
+    if hasattr(vectorizer, "idf_"):
+        idf_values = [float(value) for value in np.asarray(vectorizer.idf_).ravel()]
+    top_terms = _top_terms(matrix, names, limit=20, idf_values=idf_values)
     document_terms, terms_truncated = _document_top_terms(matrix, names, limit=20)
+    term_matrix_terms, term_matrix, term_matrix_truncated = _term_matrix(
+        matrix, names, top_terms
+    )
 
     cells = matrix.shape[0] * matrix.shape[1]
     stats: dict[str, Any] = {
@@ -244,6 +295,9 @@ def vectorize_documents(
         "top_terms": top_terms,
         "documents_top_terms": document_terms,
         "documents_top_terms_truncated": terms_truncated,
+        "term_matrix_terms": term_matrix_terms,
+        "term_matrix": term_matrix,
+        "term_matrix_truncated": term_matrix_truncated,
         "weight_note": (
             "weights are term counts"
             if options.method is VectorizerMethod.bow

@@ -38,6 +38,12 @@ from backend.app.resources.stopwords import (
 
 ML_THRESHOLD = 0.5
 
+# ZWNJ-aware tokenizers may split a verb prefix from its stem and leave a bare
+# ``می`` / ``نمی`` token.  They are grammatical markers with little topical
+# content, so the dictionary-based methods remove them.  ``نمی`` still hits the
+# negation guard and is kept when that guard is on.
+PERSIAN_VERB_PREFIXES: frozenset[str] = frozenset({"می", "نمی"})
+
 
 # ---------------------------------------------------------------------------
 # Lists
@@ -307,6 +313,18 @@ def filter_stopwords(
             StopwordMethod.hybrid,
         } and term in general:
             reasons.append("dictionary")
+
+        if (
+            detected == "fa"
+            and method
+            in {
+                StopwordMethod.dictionary,
+                StopwordMethod.domain,
+                StopwordMethod.hybrid,
+            }
+            and term in PERSIAN_VERB_PREFIXES
+        ):
+            reasons.append("verb_prefix")
 
         if method in {StopwordMethod.domain, StopwordMethod.hybrid} and term in domain:
             reasons.append("domain")

@@ -142,16 +142,27 @@ def test_rules_stem_directly() -> None:
 
 def test_protected_terms_numbers_and_acronyms() -> None:
     result = apply_morphology(
-        ["Python", "NLP", "GPT4", "3.14", "DNA", "book"],
+        ["Python", "NLP", "GPT4", "3.14", "DNA", "book", "<NUM>", "<NATIONAL_ID>"],
         MorphologyOptions(method=MorphologyMethod.stem),
         language="en",
     )
-    assert result.tokens == ["Python", "NLP", "GPT4", "3.14", "DNA", "book"]
-    assert result.stats["protected_count"] == 5
+    assert result.tokens == [
+        "Python",
+        "NLP",
+        "GPT4",
+        "3.14",
+        "DNA",
+        "book",
+        "<NUM>",
+        "<NATIONAL_ID>",
+    ]
+    assert result.stats["protected_count"] == 7
     reasons = {entry["token"]: entry["reason"] for entry in result.audit}
     assert reasons["Python"] == "protected_term"
     assert reasons["GPT4"] == "numeric"
     assert reasons["DNA"] == "acronym"
+    assert reasons["<NUM>"] == "placeholder"
+    assert reasons["<NATIONAL_ID>"] == "placeholder"
 
 
 def test_protection_helper() -> None:
@@ -160,6 +171,8 @@ def test_protection_helper() -> None:
     assert is_protected("2026", protect) == "numeric"
     assert is_protected("DNA", protect) == "acronym"
     assert is_protected("!!!", protect) == "no_letters"
+    assert is_protected("<NUM>", protect) == "placeholder"
+    assert is_protected("<URL>", protect) == "placeholder"
     assert is_protected("book", protect) is None
 
 

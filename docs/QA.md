@@ -1,6 +1,6 @@
 # Manual QA log
 
-Automated checks live in `backend/tests` (241 pytest tests) and in the frontend
+Automated checks live in `backend/tests` (253 pytest tests) and in the frontend
 typecheck/build. This page records the manual checks performed on the finished
 build, so a reviewer can repeat them.
 
@@ -21,12 +21,15 @@ Environment: Windows 11, Python 3.12.0, Node 24.8.0, Chrome headless (CDP) at
 - [x] `POST /api/corpus` accepts multiple documents; labels are used when every
       document has one and ignored with a warning otherwise.
 - [x] `POST /api/classify` trains both languages and both classifier choices.
-- [x] `pytest` passes: 241 tests.
+- [x] `pytest` passes: 253 tests, including tag-safe casefolding and
+      tokenization, emoji edge trimming, Persian verb-prefix stopwords,
+      per-stage token snapshots and exact document × term weights.
 
 ## Frontend, desktop
 
-- [x] The **Start here** card shows the three-step loop; **How to use** opens the
-      guide, and the dismiss button hides the card across reloads.
+- [x] **How to use** opens the guide from the top bar and the Options footer;
+      the guide lists the workflow and all seven stage summaries. There is no
+      dismissible onboarding card to hide the work area.
 - [x] The guide modal lists the five-step workflow and all seven stage
       summaries; it scrolls, closes with Escape, the X or **Got it**, and does
       not expose horizontal overflow.
@@ -45,8 +48,12 @@ Environment: Windows 11, Python 3.12.0, Node 24.8.0, Chrome headless (CDP) at
 - [x] Stopwords: method/domain controls, guards, per-token audit, removal stats.
 - [x] Morphology: English and Persian comparisons, protected terms, no crash
       when one language has no tokens.
-- [x] Vectors: top terms, heatmap, pairwise similarity, query search, empty
-      states, no horizontal overflow at 1440 px.
+- [x] Tokenization and Stopwords each show their own snapshot of the token
+      stream, so a late-stage filter cannot make an earlier stage look empty.
+- [x] Vectors: top terms with IDF for TF-IDF, an exact document × term heatmap
+      (true matrix weights, not per-document top-five guesses), one-document
+      vector view, pairwise similarity, query search, empty states, no
+      horizontal overflow at 1440 px.
 - [x] Classifier: language toggle, dataset panel, metrics, confusion matrix,
       coefficients, re-run, disabled run on empty text.
 - [x] Corpus mode: Text/Corpus switch, three example documents, add/remove

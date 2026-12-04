@@ -34,8 +34,9 @@ theme is one click away.
   five stopword strategies, three English stemmers, WordNet lemmatization,
   Hazm morphology and a rule-based Persian fallback.
 - **Representation and search.** Bag-of-words or TF-IDF over the processed
-  tokens, n-grams, document-frequency limits, a document × term heatmap, top
-  weighted terms, pairwise cosine similarity and query search.
+  tokens, n-grams, document-frequency limits, an exact document × term heatmap,
+  top weighted terms with IDF for TF-IDF, a single-document vector view,
+  pairwise cosine similarity and query search.
 - **A small classifier, honestly labelled.** Logistic regression or multinomial
   Naive Bayes inside a leak-free scikit-learn pipeline, with a stratified split,
   cross-validation, confusion matrix, per-class metrics and coefficients.
@@ -143,9 +144,10 @@ when `frontend/dist` exists.
 6. Use **Diff** on the cleaning and normalization stages to see exactly which
    characters changed. Stopwords shows a per-token audit of what was removed and
    why (dictionary, domain list, frequency, ML score, custom list).
-7. In **Vectors & search**, inspect top terms, the weight heatmap, document
-   pairs and query hits. A single text is treated as a corpus of its sentences;
-   corpus mode uses your documents and their titles.
+7. In **Vectors & search**, inspect top terms and their IDF, the exact weight
+   heatmap, one document's full vector, document pairs and query hits. A single
+   text is treated as a corpus of its sentences; corpus mode uses your documents
+   and their titles.
 8. In **Classifier**, choose English or Persian and train on the bundled
    dataset. The split is stratified, the vectorizer is refitted inside each
    cross-validation fold, and no test text is seen during training.
@@ -224,7 +226,7 @@ The response contains `documents`, `corpus`, `stats`, `timings_ms`, `warnings`,
 │   │   │   └── stages/     # cleaning, normalization, tokenization,
 │   │   │                   # stopwords, morphology
 │   │   └── resources/      # samples, lexicons, stopword lists, dataset
-│   └── tests/              # 241 pytest tests
+│   └── tests/              # 253 pytest tests
 ├── data/gold/              # sentence-boundary gold cases
 ├── docs/
 │   ├── DESIGN.md           # UI specification, palette and typography
@@ -245,7 +247,7 @@ The response contains `documents`, `corpus`, `stats`, `timings_ms`, `warnings`,
 ## Tests and checks
 
 ```powershell
-# backend: 241 tests
+# backend: 253 tests
 $env:NLP_WARMUP="0"
 .\.venv\Scripts\python.exe -m pytest
 

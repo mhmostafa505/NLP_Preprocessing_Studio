@@ -34,6 +34,7 @@ from backend.app.core.config import (
     MorphologyOptions,
 )
 from backend.app.core.language import detect_language
+from backend.app.core.placeholders import is_placeholder
 
 ZWNJ = "\u200c"
 
@@ -178,6 +179,8 @@ def script_of(token: str) -> str:
 
 def is_protected(token: str, protected_terms: frozenset[str]) -> str | None:
     """Return a protection reason, or ``None`` when the token may be changed."""
+    if is_placeholder(token):
+        return "placeholder"
     if token.casefold() in protected_terms:
         return "protected_term"
     if any(character.isdigit() for character in token):

@@ -1,5 +1,5 @@
 import { ChipInput } from "../ui/ChipInput";
-import { FieldGroup, NumberField, RangeField, SelectField, ToggleField } from "../ui/Field";
+import { FieldGroup, RangeField, SelectField, ToggleField } from "../ui/Field";
 import type { StopwordOptions } from "../../types";
 import {
   DOMAIN_OPTIONS,
@@ -62,12 +62,14 @@ export function StopwordsInspector({
             display={(current) => current.toFixed(2)}
             onChange={(idf_threshold) => onChange({ idf_threshold })}
           />
-          <NumberField
-            label="Minimum frequency"
-            hint="Ignore terms below this count."
+          <RangeField
+            label="Minimum document frequency"
+            hint="Share of documents that must contain a term before it is removed."
             value={value.min_frequency}
             min={0}
-            max={100}
+            max={1}
+            step={0.05}
+            display={(current) => `${(current * 100).toFixed(0)}%`}
             onChange={(min_frequency) => onChange({ min_frequency })}
           />
         </FieldGroup>

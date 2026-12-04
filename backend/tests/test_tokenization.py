@@ -66,6 +66,17 @@ def test_regex_keeps_zwnj() -> None:
     assert result.stats["zwnj_tokens"] == 1
 
 
+@pytest.mark.parametrize("method", ["regex", "whitespace", "hazm", "nltk"])
+def test_placeholders_survive_every_tokenizer(method: str) -> None:
+    result = tokenize_text(
+        "price <NUM> for <NATIONAL_ID>",
+        TokenizationOptions(method=method),
+        language="en",
+        include_comparison=False,
+    )
+    assert result.tokens == ["price", "<NUM>", "for", "<NATIONAL_ID>"]
+
+
 def test_zwnj_split_demonstrates_the_problem() -> None:
     result = tokenize_text(
         "می‌روم",

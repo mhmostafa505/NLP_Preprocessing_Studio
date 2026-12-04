@@ -3,11 +3,12 @@ import {
   SelectField,
   ToggleField,
 } from "../ui/Field";
-import type { CleaningOptions } from "../../types";
+import type { CleaningOptions, Preset } from "../../types";
 import {
   EMOJI_OPTIONS,
   HASHTAG_OPTIONS,
   NUMBER_OPTIONS,
+  PRESET_OPTIONS,
   PUNCTUATION_OPTIONS,
   REPLACEMENT_OPTIONS,
   type CleaningPatch,
@@ -15,13 +16,27 @@ import {
 
 export function CleaningInspector({
   value,
+  preset,
+  onPreset,
   onChange,
 }: {
   value: CleaningOptions;
+  preset: Preset;
+  onPreset: (preset: Preset) => void;
   onChange: (patch: CleaningPatch) => void;
 }) {
   return (
     <div>
+      <FieldGroup title="Task preset">
+        <SelectField
+          label="Preset"
+          hint="Fills the cleaning policy, then individual controls can override it."
+          value={preset}
+          options={PRESET_OPTIONS}
+          onChange={onPreset}
+        />
+      </FieldGroup>
+
       <FieldGroup title="Replacement policy">
         <SelectField
           label="URLs"

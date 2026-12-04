@@ -127,6 +127,51 @@ def test_top_terms_and_per_document_terms() -> None:
     assert result.stats["documents_top_terms"][0]["terms"][0]["term"] == "cat"
 
 
+def test_lowercase_preserves_cleaning_placeholders() -> None:
+    result = vectorize_documents(
+        [["<NUM>", "Book"], ["<URL>", "book"]],
+        VectorizationOptions(method=VectorizerMethod.bow, ngram_min=1, ngram_max=1),
+    )
+    assert "<NUM>" in result.feature_names
+    assert "<URL>" in result.feature_names
+    assert "<num>" not in result.feature_names
+    assert "<url>" not in result.feature_names
+
+
+def test_term_matrix_uses_exact_weights_not_per_document_top_five() -> None:
+    documents = [
+        ["alpha", "alpha", "beta", "gamma", "delta", "epsilon"],
+        ["alpha", "beta", "zeta", "eta", "theta", "iota"],
+    ]
+    result = vectorize_documents(
+        documents,
+        VectorizationOptions(method=VectorizerMethod.bow, ngram_min=1, ngram_max=1),
+    )
+    terms = result.stats["term_matrix_terms"]
+    dense = result.matrix.toarray()
+    assert terms
+    for row in result.stats["term_matrix"]:
+        for column, term in enumerate(terms):
+            feature = result.feature_names.index(term)
+            assert row["weights"][column] == pytest.approx(
+                dense[row["document"], feature]
+            )
+
+
+def test_tfidf_top_terms_expose_idf_but_bow_does_not() -> None:
+    tfidf = vectorize_documents(
+        [["cat", "dog"], ["cat", "bird"]],
+        VectorizationOptions(method=VectorizerMethod.tfidf, ngram_min=1, ngram_max=1),
+    )
+    assert all("idf" in row for row in tfidf.stats["top_terms"])
+
+    bow = vectorize_documents(
+        [["cat", "dog"], ["cat", "bird"]],
+        VectorizationOptions(method=VectorizerMethod.bow, ngram_min=1, ngram_max=1),
+    )
+    assert all("idf" not in row for row in bow.stats["top_terms"])
+
+
 def test_sparsity_and_shape() -> None:
     result = vectorize_documents(
         [["a", "b"], ["c", "d"]],

@@ -67,9 +67,12 @@ export function StopwordsStage({ document }: { document: DocumentResult }) {
 
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel>
-          <PanelHead title="Kept tokens" meta={`${document.tokens.length} ${plural(document.tokens.length, "token")}`} />
+          <PanelHead
+            title="Kept tokens"
+            meta={`${document.stopword_tokens.length} ${plural(document.stopword_tokens.length, "token")} · before morphology`}
+          />
           <div className="p-3">
-            <TokenChips tokens={document.tokens} emptyLabel="All tokens were removed." />
+            <TokenChips tokens={document.stopword_tokens} emptyLabel="All tokens were removed." />
           </div>
         </Panel>
         <Panel>

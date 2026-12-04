@@ -37,6 +37,7 @@ from backend.app.core.config import (
     ZWNJMode,
 )
 from backend.app.core.metrics import word_tokens
+from backend.app.core.placeholders import PLACEHOLDER_RE
 from backend.app.resources.lexicons import (
     COLLOQUIAL_FA_LOOKUP,
     CONTRACTIONS_EN,
@@ -110,6 +111,13 @@ CONTRACTION_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Cleaning writes placeholders such as ``<NUM>`` and ``<NATIONAL_ID>``.  They
+# are labels, not words, so casefolding must leave them untouched.  The shared
+# pattern also accepts mixed case, so a token cannot lose protection after
+# another stage normalises it.
+PLACEHOLDER_TAG_RE = PLACEHOLDER_RE
+WORD_RE = re.compile(r"[A-Za-z][A-Za-z']*")
+
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -171,6 +179,15 @@ def _ha_repl(match: re.Match[str]) -> str:
     if match.group(1) + "ها" in HA_ZWNJ_EXCEPTIONS:
         return match.group(0)
     return match.group(1) + ZWNJ + "ها"
+
+
+def _casefold_preserving_tags(text: str) -> str:
+    """Casefold prose while keeping ``<PLACEHOLDER>`` labels intact."""
+    parts = PLACEHOLDER_TAG_RE.split(text)
+    return "".join(
+        part if PLACEHOLDER_TAG_RE.fullmatch(part) else part.casefold()
+        for part in parts
+    )
 
 
 def _map_pattern(keys: list[str]) -> re.Pattern[str]:
@@ -390,11 +407,14 @@ def _apply(
     # ------------------------------------------------------------------
     if options.casefold_en:
         before = text
-        lowered = text.casefold()
+        lowered = _casefold_preserving_tags(text)
         if lowered != before:
+            # Count only prose words; ``<NUM>`` is a label and must not appear
+            # in the audit as a lowercased word.
+            words_source = PLACEHOLDER_TAG_RE.sub(" ", before)
             changed_words = [
                 word
-                for word in re.findall(r"[A-Za-z][A-Za-z']*", before)
+                for word in WORD_RE.findall(words_source)
                 if word != word.casefold()
             ]
             note(

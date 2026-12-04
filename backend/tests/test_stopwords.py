@@ -84,6 +84,17 @@ def test_interrogative_guard_default_and_enabled() -> None:
     assert guarded.stats["interrogative_guarded"] == 1
 
 
+def test_persian_verb_prefixes_removed_but_negation_guarded() -> None:
+    result = filter_stopwords(
+        ["می", "روم", "نمی", "روم"],
+        StopwordOptions(method=StopwordMethod.dictionary),
+        language="fa",
+    )
+    assert result.removed == ["می"]
+    assert result.tokens == ["روم", "نمی", "روم"]
+    assert result.stats["negation_guarded"] == 1
+
+
 def test_custom_stopwords() -> None:
     result = filter_stopwords(
         ["فیلم", "خوب", "بود"],

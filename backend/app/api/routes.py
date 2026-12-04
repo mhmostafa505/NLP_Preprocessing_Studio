@@ -62,8 +62,12 @@ def samples() -> dict[str, Any]:
 @router.get("/options", tags=["content"])
 def options() -> dict[str, Any]:
     """Defaults, presets, allowed values and limits for the controls."""
+    # The UI edits the effective cleaning options, so expose the preset-resolved
+    # values instead of the raw model defaults (which the preset overrides).
+    defaults = PipelineOptions()
+    defaults = defaults.model_copy(update={"cleaning": defaults.resolved_cleaning()})
     return {
-        "defaults": PipelineOptions().model_dump(mode="json"),
+        "defaults": defaults.model_dump(mode="json"),
         "presets": [
             {
                 "name": preset.value,

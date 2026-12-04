@@ -17,9 +17,17 @@ const toneClass: Record<NonNullable<StatProps["tone"]>, string> = {
   pink: "text-pink",
 };
 
+const toneBorder: Record<NonNullable<StatProps["tone"]>, string> = {
+  default: "var(--border)",
+  mint: "var(--mint-text)",
+  sky: "var(--sky)",
+  yellow: "var(--yellow)",
+  pink: "var(--pink)",
+};
+
 export function Stat({ label, value, tone = "default", title }: StatProps) {
   return (
-    <div className="stat" title={title}>
+    <div className="stat" title={title} style={{ borderTopColor: toneBorder[tone] }}>
       <span className="k">{label}</span>
       <span className={cx("v", toneClass[tone])}>{value}</span>
     </div>

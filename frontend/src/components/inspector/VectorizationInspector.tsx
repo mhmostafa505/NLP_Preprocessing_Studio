@@ -44,7 +44,7 @@ export function VectorizationInspector({
           label="Maximum n"
           value={value.ngram_max}
           min={1}
-          max={4}
+          max={3}
           onChange={(ngram_max) => onChange({ ngram_max })}
         />
       </FieldGroup>
@@ -59,10 +59,10 @@ export function VectorizationInspector({
         />
         <NumberField
           label="Maximum features"
-          hint="0 means unlimited in scikit-learn."
+          hint="Vocabulary cap; the server allows 10–50,000."
           value={value.max_features}
-          min={0}
-          max={100000}
+          min={10}
+          max={50000}
           step={100}
           onChange={(max_features) => onChange({ max_features })}
         />

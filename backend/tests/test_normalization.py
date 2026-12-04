@@ -181,6 +181,14 @@ def test_english_contractions() -> None:
     assert normalize_text("We can't go.").text == "we cannot go."
 
 
+def test_casefold_preserves_cleaning_placeholders() -> None:
+    result = normalize_text("Price <NUM> for <NATIONAL_ID> at <URL>")
+    assert result.text == "price <NUM> for <NATIONAL_ID> at <URL>"
+    assert "<num>" not in result.text
+    # Only the prose word "Price" is reported as lowercased.
+    assert result.hits["casefold"]["count"] == 1
+
+
 # ---------------------------------------------------------------------------
 # Audit, idempotence and safety
 # ---------------------------------------------------------------------------

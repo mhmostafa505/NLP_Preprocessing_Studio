@@ -128,8 +128,8 @@ yellow for caveats, sky for queries and links.
 
 ### Signature details
 
-1. A 20px wordmark square made of four 4px spectrum bars (sky, mint, yellow,
-   pink), followed by the name and a hairline divider.
+1. A compact wordmark square made of four 6px spectrum bars (sky, mint, yellow,
+   pink), followed by the name and a quiet subtitle.
 2. A horizontal stage stepper with a numbered chip per stage. The active chip uses
    its stage colour as a border and a quiet surface tint; a hairline separates
    **07 Classifier** from the six preprocessing stages.
@@ -138,8 +138,9 @@ yellow for caveats, sky for queries and links.
 4. Section headers use a tabular step index, an uppercase label and a hairline.
 5. The source card header behaves like a file header: a `Text | Corpus` switch,
    character or document count, detected language, and the sample picker.
-6. A dismissible **Start here** card and a **How to use** dialog explain the
-   three-step loop and the seven screens without leaving the app.
+6. A **How to use** dialog explains the three-step loop and the seven screens
+   without leaving the app. It stays reachable from the top bar and the Options
+   footer; there is no separate onboarding card to dismiss.
 
 ### Anti-patterns (explicitly banned)
 
@@ -160,9 +161,6 @@ power of AI" copy, no fake charts with random data.
 ├──────────────────────────────────────────────────────────────────────────┤
 │                    centered column, max 1060px                           │
 │  ┌────────────────────────────────────────────────────────────────────┐  │
-│  │ Start here · three steps                             [How to use]  │  │
-│  └────────────────────────────────────────────────────────────────────┘  │
-│  ┌────────────────────────────────────────────────────────────────────┐  │
 │  │ Text | Corpus  134 / 20,000                          [collapse]    │  │
 │  │ textarea / document rows                                           │  │
 │  └────────────────────────────────────────────────────────────────────┘  │
@@ -178,9 +176,9 @@ power of AI" copy, no fake charts with random data.
   a small unrun-changes dot when options changed after the last run.
 - A horizontal stage stepper replaces the old left rail. It scrolls sideways
   when the viewport is narrow and keeps all seven stages in one line of sight.
-- Main column (fluid, max 1060px): a dismissible **Start here** card, the source
-  card, the status line and the active stage. Nothing is permanently docked to
-  the right, so the text and its evidence get the full width.
+- Main column (fluid, max 1060px): the source card, the status line and the
+  active stage. Nothing is permanently docked to the right, so the text and its
+  evidence get the full width.
 - Options open as a **drawer** from the right on every screen size (380px, or
   94vw on phones). It holds only the active stage's settings, the apply button
   and a link back to the guide. It closes on run.
@@ -289,10 +287,10 @@ info note where the method has a known limitation.
 
 ## 5. Interaction and state
 
-- **Onboarding.** A dismissible **Start here** card states the three-step loop.
-  The **How to use** dialog holds the full guide and the seven stage summaries;
-  it is reachable from the top bar on wide screens and from the Options footer
-  everywhere. Dismissing the card stores `nlp-studio-guide-dismissed` locally.
+- **Onboarding.** The **How to use** dialog holds the three-step loop, the full
+  guide and the seven stage summaries. It is reachable from the top bar on wide
+  screens and from the Options footer everywhere. No separate dismissible card
+  competes with the work area.
 - **Options drawer.** The sliders button opens the active stage's settings on
   every screen size. Changes are local until **Apply & analyze**; the drawer
   closes on run, Escape, or a backdrop click.
@@ -317,9 +315,8 @@ info note where the method has a known limitation.
 - Stale state: changing any option or the text marks the result as stale (dot on
   the run button, "changes not applied" in the status line).
 - Token lists longer than 400 items are truncated with a "show all" control.
-- Two preferences are stored locally: the theme (`nlp-studio-theme`) and the
-  dismissed onboarding card (`nlp-studio-guide-dismissed`). A reload otherwise
-  starts clean.
+- One preference is stored locally: the theme (`nlp-studio-theme`). A reload
+  otherwise starts clean.
 
 ## 6. Persian and bidirectional text
 
@@ -333,7 +330,7 @@ info note where the method has a known limitation.
 
 ## 7. Components
 
-`AppShell`, `TopBar`, `StageStepper`, `GettingStarted`, `HelpDialog`,
+`AppShell`, `TopBar`, `StageStepper`, `HelpDialog`,
 `ThemeToggle`, `SourceCard`, `TextSource`, `CorpusSource`, `DocumentPicker`,
 `Inspector`, `RunButton`, `StatusLine`, `WarningList`, `StatChip`, `DiffText`,
 `TokenChips`, `DataTable`, `ScoreBar`, `Heatmap`, `MetricCard`,

@@ -4,7 +4,6 @@ import { Button } from "./components/ui/Button";
 import { EmptyState } from "./components/ui/EmptyState";
 import { InfoNote } from "./components/ui/Notes";
 import { DocumentPicker } from "./components/layout/DocumentPicker";
-import { GettingStarted } from "./components/layout/GettingStarted";
 import { HelpDialog } from "./components/layout/HelpDialog";
 import { Inspector } from "./components/layout/Inspector";
 import { SourceCard, type SourceMode } from "./components/source/SourceCard";
@@ -72,13 +71,6 @@ export default function App() {
   const [collapsed, setCollapsed] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [showIntro, setShowIntro] = useState(() => {
-    try {
-      return localStorage.getItem("nlp-studio-guide-dismissed") !== "1";
-    } catch {
-      return true;
-    }
-  });
   const [classifyLanguage, setClassifyLanguage] = useState<"fa" | "en">("en");
   const initialized = useRef(false);
 
@@ -320,15 +312,6 @@ export default function App() {
     window.history.replaceState({}, "", url);
   }, []);
 
-  const dismissIntro = useCallback(() => {
-    setShowIntro(false);
-    try {
-      localStorage.setItem("nlp-studio-guide-dismissed", "1");
-    } catch {
-      // A private window may reject storage; the card simply returns next reload.
-    }
-  }, []);
-
   const running = stage === "classifier" ? classifier.status === "running" : analysis.status === "running";
   const canRun =
     stage === "classifier" ||
@@ -430,6 +413,7 @@ export default function App() {
       onVectorization={handleVectorization}
       onClassification={handleClassification}
       onTopN={handleTopN}
+      onPreset={handlePreset}
       onReset={handleReset}
       onRun={handleRun}
       onHelp={() => {
@@ -459,10 +443,6 @@ export default function App() {
 
       <main className="scroll-area min-h-0 flex-1">
         <div className="mx-auto w-full max-w-[1060px] space-y-3 p-3 pb-16 md:p-5">
-          {showIntro ? (
-            <GettingStarted onOpenGuide={() => setHelpOpen(true)} onDismiss={dismissIntro} />
-          ) : null}
-
           <SourceCard
             mode={sourceMode}
             onMode={handleSourceMode}

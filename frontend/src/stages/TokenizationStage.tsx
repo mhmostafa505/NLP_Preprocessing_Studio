@@ -68,9 +68,12 @@ export function TokenizationStage({ document }: { document: DocumentResult }) {
       </Panel>
 
       <Panel>
-        <PanelHead title="Tokens" meta={`${document.tokens.length} kept after stopword filtering`} />
+        <PanelHead
+          title="Tokens"
+          meta={`${document.tokenization_tokens.length} produced by the tokenizer · before stopwords`}
+        />
         <div className="p-3">
-          <TokenChips tokens={document.tokens} emptyLabel="No tokens survived the later stages." />
+          <TokenChips tokens={document.tokenization_tokens} emptyLabel="The tokenizer produced no tokens." />
         </div>
       </Panel>
 

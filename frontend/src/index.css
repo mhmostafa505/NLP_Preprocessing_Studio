@@ -308,6 +308,22 @@
       border-color 120ms ease,
       background 120ms ease;
   }
+  .select,
+  .switch,
+  .range,
+  summary {
+    cursor: pointer;
+  }
+  input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+  }
   .input:hover,
   .select:hover,
   .textarea:hover {
@@ -341,7 +357,7 @@
     padding: 10px 12px;
     font-size: 15px;
     line-height: 1.75;
-    resize: vertical;
+    resize: none;
   }
   .textarea::placeholder,
   .input::placeholder {
@@ -495,10 +511,12 @@
     font-size: 13px;
   }
   .table caption {
+    caption-side: top;
     text-align: left;
     color: var(--faint);
     font-size: 11.5px;
-    padding-bottom: 6px;
+    line-height: 1.5;
+    padding: 0 0 8px;
   }
   .table th {
     text-align: left;
@@ -512,6 +530,16 @@
     border-bottom: 1px solid var(--border);
     white-space: nowrap;
   }
+  /* Numeric columns opt into right alignment.  These selectors are more
+     specific than `.table th`, so the header and its cells share one edge. */
+  .table th.text-right,
+  .table td.text-right {
+    text-align: right;
+  }
+  .table th.text-center,
+  .table td.text-center {
+    text-align: center;
+  }
   .table td {
     padding: 7px 9px;
     border-bottom: 1px solid var(--border);
@@ -523,11 +551,9 @@
   .table tbody tr:hover td {
     background: var(--hover-row);
   }
-  /* Token cells carry their own direction, but columns should still line up
-     under the left-aligned headers. */
-  .table td[dir="auto"] {
-    text-align: left;
-  }
+  /* Numeric headers/cells opt into right alignment with Tailwind utilities.
+     Do not force `dir="auto"` cells left: that would override `text-right`
+     on numeric columns such as counts and IDF values. */
 
   .bar-track {
     height: 5px;
@@ -678,15 +704,16 @@
 
   .heatmap {
     display: grid;
-    gap: 2px;
-    min-width: 360px;
+    gap: 3px;
+    min-width: 480px;
     align-items: stretch;
   }
   .heatmap-corner {
     align-self: end;
-    padding: 0 2px 4px;
-    font-family: var(--font-mono);
-    font-size: 9px;
+    padding: 0 4px 5px;
+    font-family: var(--font-sans);
+    font-size: 9.5px;
+    font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--faint);
@@ -695,10 +722,10 @@
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    height: 82px;
-    padding-bottom: 4px;
+    height: 76px;
+    padding-bottom: 5px;
     font-family: var(--font-mono);
-    font-size: 9px;
+    font-size: 10px;
     color: var(--muted);
     writing-mode: vertical-rl;
     transform: rotate(180deg);
@@ -708,8 +735,9 @@
     display: flex;
     align-items: center;
     min-width: 0;
-    padding-right: 6px;
-    font-size: 10px;
+    padding-right: 8px;
+    font-family: var(--font-sans);
+    font-size: 11px;
     color: var(--muted);
     white-space: nowrap;
     overflow: hidden;
@@ -719,9 +747,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 24px;
-    border-radius: 2px;
+    min-height: 27px;
+    border-radius: 3px;
     font-family: var(--font-mono);
-    font-size: 9px;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    transition: outline-color 120ms ease;
+  }
+  .heatmap-cell:hover {
+    outline: 1px solid var(--border-strong);
+    outline-offset: -1px;
   }
 }
