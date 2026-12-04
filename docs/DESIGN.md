@@ -100,7 +100,7 @@ user never sees a dark flash.
 | 03 Tokenization | yellow |
 | 04 Stopwords | pink |
 | 05 Morphology | sky |
-| 06 Vectors & search | mint |
+| 06 Vectors & Search | mint |
 | 07 Classifier | yellow |
 
 The stepper is therefore a spectrum, but the active state is still one clear
@@ -262,7 +262,7 @@ info note where the method has a known limitation.
 - Options: method (none/stem/lemma), English stemmer, English POS, Persian
   backend, protected terms.
 
-### 06 Vectors & search
+### 06 Vectors & Search
 
 - Stats: documents, vocabulary, non-zero cells, sparsity, n-gram range.
 - Top terms as horizontal bars using weights from the response.

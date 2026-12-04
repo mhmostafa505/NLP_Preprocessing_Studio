@@ -30,7 +30,7 @@ export function Heatmap({ terms, rows }: { terms: string[]; rows: HeatmapRow[] }
         <div
           className="heatmap"
           style={{
-            gridTemplateColumns: `minmax(78px, 132px) repeat(${terms.length}, minmax(38px, 1fr))`,
+            gridTemplateColumns: `minmax(96px, 140px) repeat(${terms.length}, minmax(68px, 1fr))`,
           }}
           role="table"
           aria-label="Document by term weight heatmap"

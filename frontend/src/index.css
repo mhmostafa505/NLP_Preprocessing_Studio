@@ -516,10 +516,20 @@
     color: var(--faint);
     font-size: 11.5px;
     line-height: 1.5;
-    padding: 0 0 8px;
+    padding: 12px 2px 14px;
+  }
+  /* Every column shares one centred axis: the header and the cells below it
+     use the same alignment, including numeric columns that used to opt into
+     right alignment. */
+  .table th,
+  .table td,
+  .table th.text-right,
+  .table td.text-right,
+  .table th.text-center,
+  .table td.text-center {
+    text-align: center;
   }
   .table th {
-    text-align: left;
     font-family: var(--font-sans);
     font-size: 10.5px;
     font-weight: 600;
@@ -529,16 +539,6 @@
     padding: 6px 8px;
     border-bottom: 1px solid var(--border);
     white-space: nowrap;
-  }
-  /* Numeric columns opt into right alignment.  These selectors are more
-     specific than `.table th`, so the header and its cells share one edge. */
-  .table th.text-right,
-  .table td.text-right {
-    text-align: right;
-  }
-  .table th.text-center,
-  .table td.text-center {
-    text-align: center;
   }
   .table td {
     padding: 7px 9px;
@@ -620,6 +620,17 @@
 }
 
 @layer utilities {
+  /* Keep every table column on one centred axis even where a cell still
+     carries a legacy `text-right` utility. */
+  .table th,
+  .table td,
+  .table th.text-right,
+  .table td.text-right,
+  .table th.text-center,
+  .table td.text-center {
+    text-align: center;
+  }
+
   .scroll-area {
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -722,14 +733,23 @@
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    height: 76px;
-    padding-bottom: 5px;
+    min-height: 58px;
+    padding: 5px 4px 8px;
+    border-radius: 3px 3px 0 0;
+    background: color-mix(in srgb, var(--surface-3) 48%, transparent);
     font-family: var(--font-mono);
-    font-size: 10px;
-    color: var(--muted);
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    overflow: hidden;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: center;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .heatmap-term > span {
+    display: block;
+    width: 100%;
+    text-align: center;
   }
   .heatmap-label {
     display: flex;

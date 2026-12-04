@@ -53,7 +53,7 @@ export const STAGES: StageMeta[] = [
   {
     id: "vectors",
     index: "06",
-    name: "Vectors & search",
+    name: "Vectors & Search",
     short: "Vectors",
     purpose: "Represent documents as BoW or TF-IDF and compare them lexically.",
     color: "var(--mint-text)",

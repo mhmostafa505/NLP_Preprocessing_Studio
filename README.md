@@ -46,7 +46,7 @@ theme is one click away.
 
 ### Screenshots
 
-| Vectors and search | Classifier |
+| Vectors and Search | Classifier |
 | --- | --- |
 | ![Vectors stage](docs/screenshots/vectors.png) | ![Classifier stage](docs/screenshots/classifier.png) |
 
@@ -144,7 +144,7 @@ when `frontend/dist` exists.
 6. Use **Diff** on the cleaning and normalization stages to see exactly which
    characters changed. Stopwords shows a per-token audit of what was removed and
    why (dictionary, domain list, frequency, ML score, custom list).
-7. In **Vectors & search**, inspect top terms and their IDF, the exact weight
+7. In **Vectors & Search**, inspect top terms and their IDF, the exact weight
    heatmap, one document's full vector, document pairs and query hits. A single
    text is treated as a corpus of its sentences; corpus mode uses your documents
    and their titles.
@@ -167,7 +167,7 @@ all options are typed and validated at the API boundary.
 | 03 | **Tokenization** | Splits sentences, then words with regex, Hazm, NLTK or whitespace. Reports a tokenizer comparison, sentence lengths and optional overlapping chunks for embedding experiments. | Tokenizer, sentence split, punctuation, minimum length, ZWNJ, chunk size/overlap |
 | 04 | **Stopwords** | Removes frequent words using a dictionary, a domain list (medical, legal, sports, scientific, ecommerce), document-frequency statistics, a small silver-label ML model, or a hybrid. Negations are protected by default; interrogatives optionally. Custom words and an audit list are supported. | Method, domain, negation/interrogative guards, custom list, IDF threshold |
 | 05 | **Morphology** | English: Porter, Snowball or Lancaster stemming, or WordNet lemmatization with a chosen POS. Persian: Hazm lemmatizer/stemmer or a rule-based suffix stripper. Protected technical terms survive. Shows per-token comparisons. | Method, English stemmer, WordNet POS, Persian backend, protected terms |
-| 06 | **Vectors & search** | Builds a BoW or TF-IDF matrix over the processed tokens, with n-grams, `min_df`, feature caps, binary counts and sublinear TF. Computes pairwise cosine similarity and query search, and reports the top weighted terms. | Vectorizer, n-gram range, minimum document frequency, maximum features, weighting |
+| 06 | **Vectors & Search** | Builds a BoW or TF-IDF matrix over the processed tokens, with n-grams, `min_df`, feature caps, binary counts and sublinear TF. Computes pairwise cosine similarity and query search, and reports the top weighted terms. | Vectorizer, n-gram range, minimum document frequency, maximum features, weighting |
 | 07 | **Classifier** | Trains logistic regression or multinomial Naive Bayes on the bundled sentiment corpus. Reports accuracy, macro F1, per-class metrics, a confusion matrix, 5-fold CV and model coefficients. | Model, class weight, test size, CV folds, random state |
 
 Sentence segmentation is intentionally decoupled from cleaning: cleaning can
