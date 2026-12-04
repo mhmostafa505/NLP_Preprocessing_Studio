@@ -516,7 +516,16 @@
     color: var(--faint);
     font-size: 11.5px;
     line-height: 1.5;
-    padding: 12px 2px 14px;
+    /* Match the 14px inset of `.panel-head`, so the caption starts on the
+       same vertical line as the table title. */
+    padding: 12px 14px 14px;
+  }
+  /* Tables inside a padded body already inherit the 12px inset; two more
+     pixels put the caption on the same 14px line as the panel title. */
+  .p-3 .table caption,
+  .px-3 .table caption {
+    padding-left: 2px;
+    padding-right: 2px;
   }
   /* Every column shares one centred axis: the header and the cells below it
      use the same alignment, including numeric columns that used to opt into
